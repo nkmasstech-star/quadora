@@ -860,6 +860,10 @@ const MONTHS = [
   ['Shares of my posts', 'Kongsian hantaran saya', '我的帖子被分享', 'என் பதிவுகள் ஷேர்', 'ការចែករំលែកការបង្ហោះខ្ញុំ'],
   ['Groups & challenges', 'Kumpulan & cabaran', '群组和挑战', 'குழுக்கள் & சவால்கள்', 'ក្រុម និងការប្រកួត'],
   ['Log in to get notifications from other players.', 'Log masuk untuk terima pemberitahuan daripada pemain lain.', '登录后才能收到其他玩家的通知。', 'மற்ற பிளேயர்களின் நோட்டிஃபிகேஷன் பெற லாகின் செய்யுங்கள்.', 'ចូលគណនីដើម្បីទទួលការជូនដំណឹងពីអ្នកលេងផ្សេង។'],
+  ['Use the app without logging in: predictions, results, analysis and the Community feed', 'Guna aplikasi tanpa log masuk: ramalan, keputusan, analisis dan suapan Komuniti', '无需登录即可使用：预测、开奖结果、分析和社区动态', 'லாகின் இல்லாமலே ஆப்பைப் பயன்படுத்தலாம்: கணிப்புகள், முடிவுகள், பகுப்பாய்வு, Community', 'ប្រើកម្មវិធីដោយមិនចូលគណនី៖ ការទស្សន៍ទាយ លទ្ធផល ការវិភាគ និងសហគមន៍'],
+  ['Choose which notifications you get in Settings', 'Pilih pemberitahuan yang anda mahu dalam Tetapan', '在设置中选择你想收到的通知', 'எந்த நோட்டிஃபிகேஷன் வேண்டும் என்று Settings-ல் தேர்வு செய்யலாம்', 'ជ្រើសការជូនដំណឹងដែលអ្នកចង់បាននៅក្នុងការកំណត់'],
+  ['Get notified when players like, comment, follow or share your posts', 'Terima pemberitahuan apabila pemain suka, komen, ikut atau kongsi hantaran anda', '有玩家点赞、评论、关注或分享你的帖子时通知你', 'உங்கள் பதிவுக்கு லைக், கமெண்ட், ஃபாலோ, ஷேர் வந்தால் நோட்டிஃபிகேஷன் வரும்', 'ទទួលការជូនដំណឹងពេលមានអ្នកចូលចិត្ត បញ្ចេញមតិ តាមដាន ឬចែករំលែក'],
+  ['Daily alerts: morning predictions, live results and your wins', 'Makluman harian: ramalan pagi, keputusan langsung dan kemenangan', '每日提醒：早晨预测、直播开奖和中奖', 'தினசரி அலர்ட்: காலை கணிப்புகள், லைவ் முடிவுகள், வெற்றிகள்', 'ការជូនដំណឹងប្រចាំថ្ងៃ៖ ការទស្សន៍ទាយពេលព្រឹក លទ្ធផលផ្ទាល់ និងការឈ្នះ'],
 ];
 
 const IDX = { en: 0, ms: 1, zh: 2, ta: 3, km: 4 };
