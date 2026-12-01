@@ -40,8 +40,9 @@ const dbTok = await token(sa, 'https://www.googleapis.com/auth/datastore');
 
 // collection-group query needs a single-field index on inbox.at; create it once if missing (builds in a few minutes)
 async function ensureIndex() {
+  const adm = await token(sa, 'https://www.googleapis.com/auth/cloud-platform');
   const r = await fetch(`${BASE}/collectionGroups/inbox/fields/at?updateMask=indexConfig`, {
-    method: 'PATCH', headers: { authorization: `Bearer ${dbTok}`, 'content-type': 'application/json' },
+    method: 'PATCH', headers: { authorization: `Bearer ${adm}`, 'content-type': 'application/json' },
     body: JSON.stringify({ indexConfig: { indexes: [
       { queryScope: 'COLLECTION', fields: [{ fieldPath: 'at', order: 'ASCENDING' }] },
       { queryScope: 'COLLECTION', fields: [{ fieldPath: 'at', order: 'DESCENDING' }] },
