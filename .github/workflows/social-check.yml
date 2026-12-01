@@ -1,0 +1,14 @@
+name: Social push check (manual)
+# Runs the player-to-player push script once in log-only mode, to see that the Firestore query works.
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          FCM_SA: ${{ secrets.FCM_SA }}
+        run: node tools/social_push.mjs --dry; node tools/daily_push.mjs --show 2026-12-01
