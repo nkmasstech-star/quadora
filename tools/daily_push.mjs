@@ -1,4 +1,4 @@
-// The only automatic pushes now (FCM topic "results"), at most 3 a day, India time (IST):
+// The only automatic pushes now (old app: topic "results"; v1.4+: d_morning / d_live / d_done, each switchable in Settings), at most 3 a day, India time (IST):
 //   1. morning  - 5:30 AM IST: which predictions are ready today (weekday text), yesterday's wins first if any
 //   2. live     - 10 min before today's first draw goes live (SG 4:00 PM, MY 4:30 PM, GD 5:45 PM IST)
 //   3. done     - 1 hour after every one of today's draws has its full result: today's wins, or "all updated"
@@ -116,7 +116,7 @@ async function token(sa) {
   if (!r.ok) throw new Error('token ' + r.status);
   return (await r.json()).access_token;
 }
-async function send(msg) {
+async function send(msg, kind) {
   console.log('PUSH', JSON.stringify(msg));
   if (DRY) return true;
   if (!process.env.FCM_SA) { console.log('FCM_SA not set: not sent'); return false; }
@@ -124,7 +124,7 @@ async function send(msg) {
   const at = await token(sa);
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
     method: 'POST', headers: { authorization: `Bearer ${at}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ message: { topic: 'results', notification: { title: msg.title, body: msg.body }, data: { route: msg.route }, android: { priority: 'high' } } }),
+    body: JSON.stringify({ message: { condition: `'results' in topics || 'd_${kind}' in topics`, notification: { title: msg.title, body: msg.body }, data: { route: msg.route }, android: { priority: 'high' } } }),
   });
   console.log('push ->', r.status);
   if (!r.ok) console.log(await r.text());
@@ -151,14 +151,14 @@ let changed = st.day !== today;
 
 // 1. morning: 5:30 AM to 9:00 AM IST
 if (!S.morning && now >= istMs(today, 5, 30) && now < istMs(today, 9, 0)) {
-  if (await send(morningMsg(today, winsOn(addDays(today, -1), draws)))) { S.morning = now; changed = true; }
+  if (await send(morningMsg(today, winsOn(addDays(today, -1), draws)), 'morning')) { S.morning = now; changed = true; }
 } else if (!S.morning && now >= istMs(today, 9, 0)) { S.morning = 'skipped'; changed = true; }
 
 // 2. live: from 10 min before the first draw until that draw starts
 const firstUtc = Math.min(...drawsOn(today).map((g) => DRAW_UTC[g]));
 const firstMs = Date.parse(today) + firstUtc * 60e3; // IST date == UTC date at these afternoon hours
 if (!S.live && now >= firstMs - 10 * 60e3 && now < firstMs + 5 * 60e3) {
-  if (await send(liveMsg(today))) { S.live = now; changed = true; }
+  if (await send(liveMsg(today), 'live')) { S.live = now; changed = true; }
 } else if (!S.live && now >= firstMs + 5 * 60e3) { S.live = 'skipped'; changed = true; }
 
 // 3. done: 1 hour after all of today's draws are complete (only until 11 PM IST)
@@ -166,7 +166,7 @@ if (!S.done) {
   const complete = drawsOn(today).every((g) => full(draws[g][today]));
   if (complete && !S.completeAt) { S.completeAt = now; changed = true; console.log('all results in for', today); }
   if (S.completeAt && now >= S.completeAt + 3600e3 && now < istMs(today, 23, 0)) {
-    if (await send(doneMsg(today, winsOn(today, draws)))) { S.done = now; changed = true; }
+    if (await send(doneMsg(today, winsOn(today, draws)), 'done')) { S.done = now; changed = true; }
   } else if (now >= istMs(today, 23, 0)) { S.done = 'skipped'; changed = true; }
 }
 

@@ -16,8 +16,8 @@ const ago = (ms) => { const m = Math.floor((Date.now() - ms) / 60000); if (m < 1
 function Item({ c, post, me, onReply, toast, small }) {
   const [menu, setMenu] = useState(false);
   const u = userInfo(c.uid, me);
-  const mine = c.uid === me.uid;
-  const canDel = canDeleteComment(me, post, c);
+  const mine = !!me && c.uid === me.uid;
+  const canDel = !!me && canDeleteComment(me, post, c);
   const report = async () => { setMenu(false); if (!confirm(t('Report this comment to the admin?'))) return; const r = await reportComment(me, post, c); toast(r.error ? t(r.error) : t('Thanks. Comment reported.')); };
   const del = async () => { setMenu(false); if (!confirm(t('Delete this comment?'))) return; const r = await deleteComment(post, c); if (r.error) toast(t(r.error)); };
   return (
@@ -27,10 +27,10 @@ function Item({ c, post, me, onReply, toast, small }) {
         <div class="cm-bubble"><b>{u.name}</b><Tick uid={c.uid} size={12} /><span class="cm-text">{c.text}</span></div>
         <div class="cm-acts">
           <span>{ago(c.at)}</span>
-          <button class="link-btn" onClick={() => onReply(c)}>{t('Reply')}</button>
+          <button class="link-btn" onClick={() => (me ? onReply(c) : go('/login'))}>{t('Reply')}</button>
         </div>
       </div>
-      {(!mine || canDel) && <button class="cm-more" aria-label={t('More')} onClick={() => setMenu(!menu)}>⋮</button>}
+      {me && (!mine || canDel) && <button class="cm-more" aria-label={t('More')} onClick={() => setMenu(!menu)}>⋮</button>}
       {menu && (
         <div class="cm-menu" role="menu">
           {!mine && <button role="menuitem" onClick={report}>⚑ {t('Report to admin')}</button>}
@@ -48,9 +48,9 @@ export function CommentsSheet({ post, me, onClose, toast }) {
   const [busy, setBusy] = useState(false);
   const [, tick] = useState(0);
   useEffect(() => { const off = watchComments(post.id); const h = () => tick((n) => n + 1); window.addEventListener('qd-data', h); return () => { off(); window.removeEventListener('qd-data', h); }; }, [post.id]);
-  const list = threads(post.id, blockedOf(me.uid));
+  const list = threads(post.id, me ? blockedOf(me.uid) : []);
   const loaded = !!C.comments[post.id];
-  const blocked = commentBlock(me.uid);
+  const blocked = me ? commentBlock(me.uid) : null;
   const startReply = (top, to) => { setReply({ top, to }); const n = userInfo(to.uid, me).name; if (to.id !== top.id && !text.startsWith('@')) setText(`@${n} `); setErr(''); };
   const send = async () => {
     setBusy(true); setErr('');
@@ -73,14 +73,14 @@ export function CommentsSheet({ post, me, onClose, toast }) {
       </div>
       <div class="cm-compose">
         {reply && <div class="cm-replying">{t('Replying to {n}', { n: userInfo(reply.to.uid, me).name })}<button class="link-btn" onClick={() => { setReply(null); setText(''); }}>✕</button></div>}
-        {blocked ? <div class="form-err">{t(blocked.key, { d: blocked.d })}</div> : (
+        {!me ? <button class="btn" onClick={() => { onClose(); go('/login'); }}>{t('Log in to comment')}</button> : blocked ? <div class="form-err">{t(blocked.key, { d: blocked.d })}</div> : (
           <div class="cm-row">
             <textarea class="input cm-input" rows={1} maxLength={COMMENT_MAX} placeholder={reply ? t('Write a reply…') : t('Write a comment…')} value={text} onInput={(e) => { setText(e.currentTarget.value.slice(0, COMMENT_MAX)); setErr(''); }} />
             <button class="btn cm-send" disabled={busy || !text.trim()} onClick={send}>{busy ? '…' : t('Send')}</button>
           </div>
         )}
         {err && <div class="form-err" role="alert" style="margin-top:6px">{err}</div>}
-        {!blocked && <div class="meta cm-rule">{text.length}/{COMMENT_MAX} · {t('No phone numbers, links or payment requests.')}</div>}
+        {me && !blocked && text.length > 0 && <div class="meta cm-rule">{text.length}/{COMMENT_MAX}</div>}
       </div>
     </Sheet>
   );

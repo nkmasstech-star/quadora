@@ -32,6 +32,11 @@ export function buildAlerts(user, results) {
 
 export const notifOn = () => { try { return localStorage.getItem('qd_notif') !== '0'; } catch (e) { return true; } };
 export const setNotif = (v) => { try { localStorage.setItem('qd_notif', v ? '1' : '0'); } catch (e) { /* ignore */ } window.dispatchEvent(new Event('qd-notif')); };
+// one switch per push type (Settings > Notifications). Daily = app pushes to everyone, the rest = other players.
+export const NP_DAILY = [['morning', 'Morning predictions (5:30 AM)'], ['live', 'Live results starting'], ['done', 'All results updated & wins']];
+export const NP_SOCIAL = [['like', 'Likes on my posts'], ['comment', 'Comments & replies'], ['follow', 'New followers'], ['share', 'Shares of my posts'], ['group', 'Groups & challenges']];
+export const npAll = () => { let o = {}; try { o = JSON.parse(localStorage.getItem('qd_np') || '{}') || {}; } catch (e) { o = {}; } const r = {}; [...NP_DAILY, ...NP_SOCIAL].forEach(([k]) => { r[k] = o[k] !== false; }); return r; };
+export const setNP = (k, v) => { const o = npAll(); o[k] = !!v; try { localStorage.setItem('qd_np', JSON.stringify(o)); } catch (e) { /* ignore */ } window.dispatchEvent(new Event('qd-notif')); };
 
 export const alertTitle = (a) => t(a.title.replace(/\d{4}/, '{n}'), { n: (a.title.match(/\d{4}/) || [''])[0] });
 export const ago = (ms) => {

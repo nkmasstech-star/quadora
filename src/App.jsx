@@ -167,16 +167,20 @@ export function App() {
     let handle;
     CapApp.addListener('backButton', () => {
       if (location.hash.startsWith('#/game/') || location.hash.startsWith('#/prediction/') || location.hash.startsWith('#/predhist/') || location.hash.startsWith('#/howto') || location.hash === '#/faq' || location.hash.startsWith('#/straight') || location.hash.startsWith('#/straighthist') || location.hash === '#/feedback' || location.hash.startsWith('#/analysis/') || location.hash === '#/lucky' || location.hash === '#/poll' || location.hash === '#/settings' || location.hash.startsWith('#/user/') || location.hash.startsWith('#/group/') || location.hash.startsWith('#/legal/') || location.hash === '#/locked' || location.hash === '#/winnings' || location.hash === '#/notifications' || location.hash.startsWith('#/search?')) history.back();
-      else if (location.hash && location.hash !== '#/predictions' && location.hash !== '#/login') go('/predictions');
+      else if (location.hash === '#/login') { if (history.length > 1) history.back(); else go('/predictions'); }
+      else if (location.hash && location.hash !== '#/predictions') go('/predictions');
       else window.dispatchEvent(new Event('qd-exit'));
     }).then((h) => { handle = h; }).catch(() => {});
     return () => { if (handle) handle.remove(); };
   }, []);
 
-  const enterAsGuest = () => { store.set('qd_guest', '1'); setGuest(true); go('/predictions'); };
-  const onAuth = (u) => { setUser(u); store.set('qd_guest', '1'); setGuest(true); go('/predictions'); };
-  const onLogOut = () => { logOut(); setUser(null); store.del('qd_guest'); setGuest(false); go('/login'); };
-  const onDelete = () => { deleteAccount(); setUser(null); store.del('qd_guest'); setGuest(false); go('/login'); };
+  // no login wall: the app opens straight to Predictions; the login page only opens when a feature needs it,
+  // and "Not now" / a finished login go back to where the player was
+  const backFromLogin = () => { if (history.length > 1) history.back(); else go('/predictions'); };
+  const enterAsGuest = () => { store.set('qd_guest', '1'); setGuest(true); backFromLogin(); };
+  const onAuth = (u) => { setUser(u); store.set('qd_guest', '1'); setGuest(true); backFromLogin(); };
+  const onLogOut = () => { logOut(); setUser(null); go('/predictions'); };
+  const onDelete = () => { deleteAccount(); setUser(null); go('/predictions'); };
 
   const [path, queryStr] = route.split('?');
   const query = new URLSearchParams(queryStr || '');
@@ -189,7 +193,7 @@ export function App() {
       <div class="app"><main class="screen no-nav"><div class="page push"><Legal kind={seg[1]} /></div></main>{toast && <div class="toast" role="status">{toast}</div>}</div>
     );
   }
-  if ((!guest && !user) || seg[0] === 'login') {
+  if (seg[0] === 'login') {
     return (
       <div class="app">
         <Login onGuest={enterAsGuest} onAuth={onAuth} toast={showToast} />
@@ -198,10 +202,10 @@ export function App() {
     );
   }
 
-  const MEMBER_ONLY = ['lucky', 'poll', 'analysis', 'game', 'search', 'locked'];
+  const MEMBER_ONLY = ['poll', 'locked']; // results, analysis, search and the Community feed are open to everyone
   let screen;
   let nav = true;
-  if (!user && MEMBER_ONLY.includes(seg[0])) { screen = <Locked onLogin={() => go('/login')} onBack={() => history.back()} />; nav = false; }
+  if (!user && MEMBER_ONLY.includes(seg[0])) { screen = <Locked onLogin={() => go('/login')} onBack={() => history.back()} text={seg[0] === 'poll' ? t('Log in with Google to vote in the number poll.') : undefined} />; nav = false; }
   else if (seg[0] === 'game') { screen = <Detail data={data} gameId={seg[1]} toast={showToast} />; nav = false; }
   else if (seg[0] === 'prediction') { screen = <PredictionDetail data={data} gameId={seg[1]} toast={showToast} />; nav = false; }
   else if (seg[0] === 'analysis') { screen = seg[1] === 'top3' ? <AnalysisTop3 data={data} gameId={seg[2]} date={seg[3]} /> : seg[1] === 'history' ? <AnalysisHistory data={data} gameId={seg[2]} date={seg[3]} /> : <AnalysisToday data={data} gameId={seg[2]} date={seg[3]} />; nav = false; }
@@ -216,8 +220,8 @@ export function App() {
   else if (seg[0] === 'notifications') { screen = <Notifications user={user} data={data} />; nav = false; }
   else if (seg[0] === 'winnings') { screen = <Winnings data={data} toast={showToast} />; nav = false; }
   else if (seg[0] === 'settings') { screen = <Settings user={user} theme={theme} setTheme={setTheme} setLang={setLang} data={data} onLogOut={onLogOut} onDelete={onDelete} onRefresh={refresh} toast={showToast} onUser={setUser} />; nav = false; }
-  else if (seg[0] === 'user') { screen = user ? <Profile user={user} uid={seg[1]} data={data} toast={showToast} onUser={setUser} /> : <Locked onLogin={() => go('/login')} />; nav = false; }
-  else if (seg[0] === 'group') { screen = user ? <GroupPage me={user} gid={seg[1]} data={data} toast={showToast} /> : <Locked onLogin={() => go('/login')} />; nav = false; }
+  else if (seg[0] === 'user') { screen = user ? <Profile user={user} uid={seg[1]} data={data} toast={showToast} onUser={setUser} /> : <Locked onLogin={() => go('/login')} onBack={() => history.back()} text={t('Log in with Google to see player profiles and follow players.')} />; nav = false; }
+  else if (seg[0] === 'group') { screen = user ? <GroupPage me={user} gid={seg[1]} data={data} toast={showToast} /> : <Locked onLogin={() => go('/login')} onBack={() => history.back()} text={t('Log in with Google to join groups and call challenges.')} />; nav = false; }
   else if (seg[0] === 'community') screen = <Community user={user} data={data} toast={showToast} />;
   else if (seg[0] === 'search') screen = <Search data={data} initial={query.get('q') || ''} />;
   else if (seg[0] === 'profile') screen = <Profile user={user} data={data} toast={showToast} onUser={setUser} />;

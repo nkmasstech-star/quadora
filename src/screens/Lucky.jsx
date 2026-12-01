@@ -176,7 +176,7 @@ export function Lucky({ user, toast }) {
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => { if (import.meta.env.DEV && user && location.search.includes('autospin')) finishGame('4350'); }, []);
 
-  if (!user) return (<div><BackBar title={t('Lucky Game Number')} /><Locked onLogin={() => go('/login')} /></div>);
+  if (!user) return (<div><BackBar title={t('Lucky Game Number')} /><Locked onLogin={() => go('/login')} text={t('Log in with Google to play the Lucky Game.')} /></div>);
 
   const update = (fn) => { const s = load(); fn(s); persist(s); setState(s); };
   const needAd = state.used >= 1 && !state.unlocked;

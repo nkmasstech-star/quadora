@@ -1,7 +1,7 @@
 // Player-to-player pushes: when someone likes, shares, follows, comments, replies, adds you to a group or calls a
 // group challenge, the app writes users/{uid}/inbox/{id}. This script finds inbox items newer than the last run
-// and pushes them to that player's own FCM topic "u_<uid>" (the app joins it after login, v1.4+).
-// One push per player per run: one item -> its own text, more -> "Ravi and 2 others ..." / "You have N new notifications".
+// and pushes them to that player's own FCM topic "u_<uid>_<type>" (type = like, comment, follow, share, group;
+// the app joins only the ones switched on in Settings, v1.4+). One push per player and type per run: one item -> its own text, more -> "Ravi and 2 others ..." / "You have N new notifications".
 // Items already read in the app, or older than 1 hour, are not pushed. Needs env FCM_SA. --dry = log only.
 // State: tools/social_push.json = { at: newest item time already handled }.
 import fs from 'node:fs';
@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 const STATE = 'tools/social_push.json';
 const DRY = process.argv.includes('--dry');
 const BASE = 'https://firestore.googleapis.com/v1/projects/qspot4d/databases/(default)';
+const CAT = { like: 'like', share: 'share', follow: 'follow', comment: 'comment', reply: 'comment', group: 'group', challenge: 'group' };
 const TEXT = {
   like: ['❤️', 'liked your post'], share: ['↗️', 'shared your post'], follow: ['👤', 'started following you'],
   comment: ['💬', 'commented on your post'], reply: ['↩️', 'replied to your comment'],
@@ -76,13 +77,15 @@ const per = {};
 for (const r of rows) {
   newest = Math.max(newest, r.at);
   if (r.read || !TEXT[r.type] || r.fromUid === r.uid || r.at > now + 60e3) continue;
-  (per[r.uid] = per[r.uid] || []).push(r);
+  const key = `${r.uid}|${CAT[r.type]}`;
+  (per[key] = per[key] || []).push(r);
 }
 console.log('social push: items', rows.length, 'players', Object.keys(per).length);
 
 let fcmTok = null;
 let ok = true;
-for (const [uid, items] of Object.entries(per)) {
+for (const [key, items] of Object.entries(per)) {
+  const [uid, cat] = key.split('|');
   let title; let body;
   const types = new Set(items.map((x) => x.type));
   const names = [...new Set(items.map((x) => x.from))];
@@ -97,7 +100,7 @@ for (const [uid, items] of Object.entries(per)) {
     title = `🔔 You have ${items.length} new notifications`;
     body = `${names.slice(0, 2).join(', ')}${names.length > 2 ? ` and ${names.length - 2} more` : ''}. Open Q Spot 4D to see`;
   }
-  const topic = `u_${uid.replace(/[^A-Za-z0-9_-]/g, '')}`;
+  const topic = `u_${uid.replace(/[^A-Za-z0-9_-]/g, '')}_${cat}`; // one topic per type, so the player's Settings switches apply
   console.log('PUSH', topic, title, '|', body);
   if (DRY) continue;
   if (!fcmTok) fcmTok = await token(sa, 'https://www.googleapis.com/auth/firebase.messaging');

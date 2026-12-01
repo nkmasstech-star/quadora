@@ -93,8 +93,8 @@ export function Locked({ title, text, onLogin, onBack }) {
   return (
     <div class="lock">
       <span class="lock-ic"><IconLock /></span>
-      <div class="lock-title">{title || t('Members only')}</div>
-      <div class="meta" style="line-height:1.55;max-width:290px">{text || t('Log in to unlock this. Guests can view predictions and the latest results.')}</div>
+      <div class="lock-title">{title || t('Login needed')}</div>
+      <div class="meta" style="line-height:1.55;max-width:290px">{text || t('Log in with Google to use this feature.')}</div>
       <button class="btn" style="margin-top:18px;max-width:260px" onClick={onLogin}>{t('Log in or sign up')}</button>
       {onBack && <button class="btn text" style="margin-top:4px;max-width:260px" onClick={onBack}>{t('Back')}</button>}
     </div>

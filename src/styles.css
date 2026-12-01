@@ -968,3 +968,10 @@ label.gtype { cursor: pointer; }
 .sparks i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #E5484D; opacity: 0; transform: rotate(var(--a)) translateY(0); animation: spark .6s ease-out forwards; }
 .sparks i:nth-child(even) { background: #F5B400; width: 4px; height: 4px; }
 @keyframes spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-4px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-26px) scale(.5); } }
+/* Settings > Choose notifications */
+.np-box { padding: 4px 14px 12px; }
+.np-head { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 2px; }
+.np-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 0; border: 0; background: transparent; color: inherit; font: inherit; }
+.np-row .toggle { width: 40px; height: 24px; }
+.np-row .toggle::after { width: 18px; height: 18px; }
+.np-row .toggle.on::after { transform: translateX(16px); }

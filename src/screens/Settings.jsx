@@ -6,7 +6,7 @@ import { blockedOf, toggleBlock, userInfo, myPosts, myPicks, myLucky, clearMyPos
 import { go } from '../App.jsx';
 import { t, LANGS, getLang } from '../i18n.js';
 import { APP_NAME } from '../config.js';
-import { notifOn, setNotif } from '../data/alerts.js';
+import { notifOn, setNotif, npAll, setNP, NP_DAILY, NP_SOCIAL } from '../data/alerts.js';
 import { Avatar } from '../avatars.jsx';
 import { AvatarPicker, NameSheet } from './Profile.jsx';
 import { setAvatar } from '../data/account.js';
@@ -32,6 +32,8 @@ export function Settings({ user, theme, setTheme, setLang, data, onLogOut, onDel
   };
   const [confirmDel, setConfirmDel] = useState(false);
   const [notif, setN] = useState(notifOn());
+  const [np, setNp] = useState(npAll());
+  const [npOpen, setNpOpen] = useState(false);
   const [blkOpen, setBlkOpen] = useState(false);
   const [, tick] = useState(0);
   const updated = data.results && data.results.updated ? data.results.updated.slice(0, 16).replace('T', ' ') : t('No update yet');
@@ -77,6 +79,23 @@ export function Settings({ user, theme, setTheme, setLang, data, onLogOut, onDel
           <span style="flex:1;text-align:left">{t('Notifications')}</span>
           <span class={notif ? 'toggle on' : 'toggle'} />
         </button>
+        {notif && <button class="row" aria-expanded={npOpen} onClick={() => setNpOpen(!npOpen)}><span style="flex:1;text-align:left">{t('Choose notifications')}</span><span class="meta">{npOpen ? '▴' : '▾'}</span></button>}
+        {notif && npOpen && (
+          <div class="row np-box" style="display:block">
+            {[['From Q Spot 4D', NP_DAILY], ['From other players', NP_SOCIAL]].map(([head, list]) => (
+              <div key={head}>
+                <div class="np-head">{t(head)}</div>
+                {list.map(([k, label]) => (
+                  <button key={k} class="np-row" role="switch" aria-checked={np[k]} onClick={() => { setNP(k, !np[k]); setNp(npAll()); }}>
+                    <span style="flex:1;text-align:left">{t(label)}</span>
+                    <span class={np[k] ? 'toggle on' : 'toggle'} />
+                  </button>
+                ))}
+              </div>
+            ))}
+            {!user && <div class="meta" style="font-size:12px;margin-top:6px">{t('Log in to get notifications from other players.')}</div>}
+          </div>
+        )}
         <div class="row" style="display:block">
           <div style="margin-bottom:10px">{t('Language')}</div>
           <div class="langrow" style="margin:0">

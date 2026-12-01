@@ -833,11 +833,39 @@ const MONTHS = [
   ["New accounts can add text 24 hours after joining.", "Akaun baharu boleh tambah teks 24 jam selepas mendaftar.", "新账号注册24小时后才能添加文字。", "புது account சேர்ந்து 24 மணி நேரத்துக்கு அப்புறம் தான் text போடலாம்.", "គណនីថ្មីអាចបន្ថែមអត្ថបទបាន 24 ម៉ោងក្រោយចុះឈ្មោះ។"],
   ["Comments and replies on posts, plus a short text with your numbers", "Komen dan balasan pada hantaran, serta teks pendek bersama nombor anda", "帖子可评论和回复，发布号码时还能写几句话", "போஸ்ட்டுக்கு கமெண்ட்ஸ், ரிப்ளை, உங்கள் நம்பர்களோட ஒரு சின்ன text", "មតិ និងការឆ្លើយតបលើប្រកាស ព្រមទាំងអត្ថបទខ្លីជាមួយលេខរបស់អ្នក"],
   ["Set your own profile photo from the gallery", "Tetapkan foto profil anda sendiri dari galeri", "可从相册设置自己的头像", "கேலரியில் இருந்து உங்கள் சொந்த ப்ரொஃபைல் படம் வைக்கலாம்", "កំណត់រូបប្រវត្តិរូបផ្ទាល់ខ្លួនពីវិចិត្រសាល"],
+  // v1.4: no login wall, notification choices
+  ['Not now', 'Bukan sekarang', '以后再说', 'இப்போது வேண்டாம்', 'មិនមែនឥឡូវ'],
+  ['Without login you can still see predictions, results, analysis and the Community feed.', 'Tanpa log masuk anda masih boleh lihat ramalan, keputusan, analisis dan suapan Komuniti.', '无需登录也可查看预测、开奖结果、分析和社区动态。', 'லாகின் இல்லாமலும் கணிப்புகள், முடிவுகள், பகுப்பாய்வு மற்றும் Community பதிவுகளைப் பார்க்கலாம்.', 'ទោះមិនចូលគណនី អ្នកនៅតែមើលការទស្សន៍ទាយ លទ្ធផល ការវិភាគ និងសហគមន៍បាន។'],
+  ['Log in with Google to post, like, comment, follow players, join groups and play the Lucky Game. A new account is created automatically.', 'Log masuk dengan Google untuk menghantar, suka, komen, ikut pemain, sertai kumpulan dan main Lucky Game. Akaun baharu dibuat secara automatik.', '使用 Google 登录即可发帖、点赞、评论、关注玩家、加入群组和玩幸运游戏。新账号将自动创建。', 'பதிவு போட, லைக், கமெண்ட், பிளேயர்களை ஃபாலோ, குழுக்களில் சேர, Lucky Game விளையாட Google மூலம் லாகின் செய்யுங்கள். புதிய கணக்கு தானாக உருவாகும்.', 'ចូលដោយ Google ដើម្បីបង្ហោះ ចូលចិត្ត បញ្ចេញមតិ តាមដាន ចូលក្រុម និងលេង Lucky Game។ គណនីថ្មីនឹងបង្កើតដោយស្វ័យប្រវត្តិ។'],
+  ['Login needed', 'Perlu log masuk', '需要登录', 'லாகின் தேவை', 'ត្រូវចូលគណនី'],
+  ['Log in with Google to use this feature.', 'Log masuk dengan Google untuk guna ciri ini.', '使用 Google 登录以使用此功能。', 'இந்த வசதியைப் பயன்படுத்த Google மூலம் லாகின் செய்யுங்கள்.', 'ចូលដោយ Google ដើម្បីប្រើមុខងារនេះ។'],
+  ['Log in with Google to play the Lucky Game.', 'Log masuk dengan Google untuk main Lucky Game.', '使用 Google 登录来玩幸运游戏。', 'Lucky Game விளையாட Google மூலம் லாகின் செய்யுங்கள்.', 'ចូលដោយ Google ដើម្បីលេង Lucky Game។'],
+  ['Log in with Google to vote in the number poll.', 'Log masuk dengan Google untuk mengundi dalam undian nombor.', '使用 Google 登录参与号码投票。', 'நம்பர் போலில் ஓட்டு போட Google மூலம் லாகின் செய்யுங்கள்.', 'ចូលដោយ Google ដើម្បីបោះឆ្នោតលេខ។'],
+  ['Log in with Google to see player profiles and follow players.', 'Log masuk dengan Google untuk lihat profil pemain dan ikut mereka.', '使用 Google 登录查看玩家主页并关注玩家。', 'பிளேயர் ப்ரொஃபைலைப் பார்க்க, ஃபாலோ செய்ய Google மூலம் லாகின் செய்யுங்கள்.', 'ចូលដោយ Google ដើម្បីមើលប្រវត្តិរូប និងតាមដានអ្នកលេង។'],
+  ['Log in with Google to join groups and call challenges.', 'Log masuk dengan Google untuk sertai kumpulan dan buat cabaran.', '使用 Google 登录加入群组并发起挑战。', 'குழுக்களில் சேர, சவால் விட Google மூலம் லாகின் செய்யுங்கள்.', 'ចូលដោយ Google ដើម្បីចូលក្រុម និងបង្កើតការប្រកួត។'],
+  ['Log in with Google to create and join groups and call challenges.', 'Log masuk dengan Google untuk cipta dan sertai kumpulan serta buat cabaran.', '使用 Google 登录创建、加入群组并发起挑战。', 'குழு உருவாக்க, சேர, சவால் விட Google மூலம் லாகின் செய்யுங்கள்.', 'ចូលដោយ Google ដើម្បីបង្កើត ចូលក្រុម និងបង្កើតការប្រកួត។'],
+  ['Log in with Google to follow players and see their posts here.', 'Log masuk dengan Google untuk ikut pemain dan lihat hantaran mereka di sini.', '使用 Google 登录关注玩家，并在这里查看他们的帖子。', 'பிளேயர்களை ஃபாலோ செய்து அவர்கள் பதிவுகளை இங்கே பார்க்க Google மூலம் லாகின் செய்யுங்கள்.', 'ចូលដោយ Google ដើម្បីតាមដានអ្នកលេង និងមើលការបង្ហោះរបស់ពួកគេនៅទីនេះ។'],
+  ['Log in to like, comment, save or follow', 'Log masuk untuk suka, komen, simpan atau ikut', '登录后才能点赞、评论、收藏或关注', 'லைக், கமெண்ட், சேவ், ஃபாலோ செய்ய லாகின் செய்யுங்கள்', 'ចូលគណនីដើម្បីចូលចិត្ត បញ្ចេញមតិ រក្សាទុក ឬតាមដាន'],
+  ['Log in to post your prediction', 'Log masuk untuk hantar ramalan anda', '登录后发布你的预测', 'உங்கள் கணிப்பை போஸ்ட் செய்ய லாகின் செய்யுங்கள்', 'ចូលគណនីដើម្បីបង្ហោះការទស្សន៍ទាយ'],
+  ['Log in to comment', 'Log masuk untuk komen', '登录后评论', 'கமெண்ட் செய்ய லாகின் செய்யுங்கள்', 'ចូលគណនីដើម្បីបញ្ចេញមតិ'],
+  ['Choose notifications', 'Pilih pemberitahuan', '选择通知', 'நோட்டிஃபிகேஷன்களைத் தேர்வு செய்க', 'ជ្រើសការជូនដំណឹង'],
+  ['From Q Spot 4D', 'Daripada Q Spot 4D', '来自 Q Spot 4D', 'Q Spot 4D-யிடமிருந்து', 'ពី Q Spot 4D'],
+  ['From other players', 'Daripada pemain lain', '来自其他玩家', 'மற்ற பிளேயர்களிடமிருந்து', 'ពីអ្នកលេងផ្សេង'],
+  ['Morning predictions (5:30 AM)', 'Ramalan pagi (5:30 AM)', '早晨预测（5:30 AM）', 'காலை கணிப்புகள் (5:30 AM)', 'ការទស្សន៍ទាយពេលព្រឹក (5:30 AM)'],
+  ['Live results starting', 'Keputusan langsung bermula', '直播开奖即将开始', 'லைவ் முடிவுகள் தொடக்கம்', 'លទ្ធផលផ្ទាល់ចាប់ផ្ដើម'],
+  ['All results updated & wins', 'Semua keputusan dikemas kini & kemenangan', '全部结果已更新及中奖', 'அனைத்து முடிவுகள் & வெற்றிகள்', 'លទ្ធផលទាំងអស់ និងការឈ្នះ'],
+  ['Likes on my posts', 'Suka pada hantaran saya', '我的帖子被点赞', 'என் பதிவுகளுக்கு லைக்', 'ការចូលចិត្តលើការបង្ហោះខ្ញុំ'],
+  ['Comments & replies', 'Komen & balasan', '评论和回复', 'கமெண்ட்ஸ் & பதில்கள்', 'មតិ និងការឆ្លើយតប'],
+  ['New followers', 'Pengikut baharu', '新粉丝', 'புதிய ஃபாலோயர்கள்', 'អ្នកតាមដានថ្មី'],
+  ['Shares of my posts', 'Kongsian hantaran saya', '我的帖子被分享', 'என் பதிவுகள் ஷேர்', 'ការចែករំលែកការបង្ហោះខ្ញុំ'],
+  ['Groups & challenges', 'Kumpulan & cabaran', '群组和挑战', 'குழுக்கள் & சவால்கள்', 'ក្រុម និងការប្រកួត'],
+  ['Log in to get notifications from other players.', 'Log masuk untuk terima pemberitahuan daripada pemain lain.', '登录后才能收到其他玩家的通知。', 'மற்ற பிளேயர்களின் நோட்டிஃபிகேஷன் பெற லாகின் செய்யுங்கள்.', 'ចូលគណនីដើម្បីទទួលការជូនដំណឹងពីអ្នកលេងផ្សេង។'],
 ];
 
 const IDX = { en: 0, ms: 1, zh: 2, ta: 3, km: 4 };
 const TABLE = {};
 ROWS.forEach((r) => { TABLE[r[0]] = r; });
+MONTHS.slice(12).forEach((r) => { TABLE[r[0]] = r; }); // rows added after the month names (v1.3+)
 
 const KEY = 'qd_lang';
 function read() {

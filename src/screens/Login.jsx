@@ -62,15 +62,15 @@ export function Login({ onGuest, onAuth, toast }) {
       <div style="margin-top:44px">
         <h1>{t('Welcome')}</h1>
         <p class="sub" style="font-size:14px;margin:6px 0 0;line-height:1.5">
-          {t('Continue with your Google account to join the community, play the Lucky Game and unlock full analysis. A new account is created automatically.')}
+          {t('Log in with Google to post, like, comment, follow players, join groups and play the Lucky Game. A new account is created automatically.')}
         </p>
       </div>
 
       <div style="margin-top:28px;display:flex;flex-direction:column;gap:12px">
         {err && <div class="form-err" role="alert">{t(err)}{detail && <div style="font-size:11px;opacity:.75;margin-top:4px;word-break:break-word">{detail}</div>}</div>}
         <button type="button" class="btn" onClick={google} disabled={!!busy}>{busy ? t('Signing in…') : t('Continue with Google')}</button>
-        <button type="button" class="btn ghost" onClick={onGuest}>{t('Continue as guest')}</button>
-        <div class="meta" style="text-align:center;font-size:12px;line-height:1.5">{t('Guests can view predictions and today\'s results only.')}</div>
+        <button type="button" class="btn ghost" onClick={onGuest}>{t('Not now')}</button>
+        <div class="meta" style="text-align:center;font-size:12px;line-height:1.5">{t('Without login you can still see predictions, results, analysis and the Community feed.')}</div>
       </div>
 
       {busy === 'setup' && (

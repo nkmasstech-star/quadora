@@ -64,7 +64,7 @@ export function PostCard({ p, me, results, stats, onChange, toast, onEdit, hideA
   const saved = me ? savedIds(me.uid).includes(p.id) : false;
   const following = me ? followingOf(me.uid).includes(p.uid) : false;
   const ev = evalPost(p, results);
-  const guard = (fn) => () => { if (!me) { toast(t('Log in to do this')); return; } fn(); onChange(); };
+  const guard = (fn) => () => { if (!me) { toast(t('Log in to like, comment, save or follow')); go('/login'); return; } fn(); onChange(); };
   const pickText = p.picks.map((k) => `${(gameById(k.game) || {}).name} (${k.format}) ${k.sets.join(' ')} · ${t('Draw')} ${fmtShort(k.forDate)}`).join('\n');
   const share = async () => {
     const text = `${mine ? t('My 4D pick:') : `${u.name}:`}\n${pickText}\n${t('via Q Spot 4D')}`;
@@ -105,7 +105,7 @@ export function PostCard({ p, me, results, stats, onChange, toast, onEdit, hideA
 
       <div class="post-foot">
         <button class={liked ? 'act on like' : 'act like'} aria-pressed={liked} aria-label={t('Like')} onClick={guard(() => { const was = !!myLikes()[p.id]; toggleLike(p.id, me.uid); if (!was) { setPop(Date.now()); if (!mine) addInbox(p.uid, { type: 'like', from: me.name, fromUid: me.uid, postId: p.id }); } })}><span class={pop && Date.now() - pop < 800 ? 'heart pop' : 'heart'} key={pop}><IconHeart on={liked} />{pop > 0 && Date.now() - pop < 800 && <span class="sparks" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={`--a:${i * 45}deg`} />)}</span>}</span><span>{likeCount(p)}</span></button>
-        <button class="act" aria-label={t('Comments')} onClick={guard(() => setCmt(true))}><span aria-hidden="true" class="cm-ic">💬</span><span>{p.comments || 0}</span></button>
+        <button class="act" aria-label={t('Comments')} onClick={() => setCmt(true)}><span aria-hidden="true" class="cm-ic">💬</span><span>{p.comments || 0}</span></button>
         <button class="act" aria-label={t('Share')} onClick={share}><IconShare /><span>{t('Share')}</span></button>
         <button class={saved ? 'act on' : 'act'} aria-pressed={saved} aria-label={t('Save')} onClick={guard(() => toggleSave(me.uid, p.id))}><IconBookmark on={saved} /><span>{saved ? t('Saved') : t('Save')}</span></button>
       </div>
@@ -116,7 +116,7 @@ export function PostCard({ p, me, results, stats, onChange, toast, onEdit, hideA
           {deletable && <button class="chip-btn small danger" onClick={() => { if (confirm(t('Delete this post?'))) { deletePost(p.id); onChange(); toast(t('Post deleted')); } }}>{t('Delete')}</button>}
         </div>
       )}
-      {cmt && me && <CommentsSheet post={p} me={me} toast={toast} onClose={() => setCmt(false)} />}
+      {cmt && <CommentsSheet post={p} me={me} toast={toast} onClose={() => setCmt(false)} />}
       {rep && <ReportSheet p={p} me={me} onClose={() => setRep(false)} onChange={onChange} toast={toast} />}
     </div>
   );
@@ -182,7 +182,7 @@ export function Composer({ me, edit, onClose, onDone, toast, group }) {
         <div style="margin:4px 0 12px">
           <div class="meta" style="margin-bottom:6px">{t('Say something (optional)')}</div>
           <textarea class="input cm-input" rows={3} style="min-height:76px" maxLength={COMMENT_MAX} placeholder={t('Why these numbers? A dream, a date, a pattern…')} value={text} onInput={(e) => { setText(e.currentTarget.value.slice(0, COMMENT_MAX)); setErr(''); }} />
-          <div class="meta cm-rule">{text.length}/{COMMENT_MAX} · {t('No phone numbers, links or payment requests.')}</div>
+          <div class="meta cm-rule">{text.length}/{COMMENT_MAX}</div>
         </div>
       )}
       <div class="meta" style="font-size:12px;line-height:1.5;margin-bottom:10px">{t('One post per day. You can edit once, and edit or delete until 2 hours before the draw starts.')}</div>
@@ -246,13 +246,12 @@ export function Community({ user, data, toast }) {
   const [moreBusy, setMoreBusy] = useState(false);
   useEffect(() => { if (tab === 'following' && user) followingOf(user.uid).slice(0, 40).forEach((u) => loadUserPosts(u, 20)); }, [tab]);
 
-  if (!user) return (<div><AppBar title={t('Community')} tagline={t('Share your predictions')} go={go} /><Locked onLogin={() => go('/login')} text={t('Log in to share predictions and follow other players. Guests can still view results and predictions.')} /></div>);
   if (data.status === 'loading' && !data.results) return <Loading />;
 
   const fresh = visiblePosts(tab === 'feeds' ? feedPosts() : allPosts(results), user);
-  const following = followingOf(user.uid);
+  const following = user ? followingOf(user.uid) : [];
   const shown = fresh.filter((p) => (tab === 'feeds' ? true : following.includes(p.uid) || (p.gid && C.gfollow && C.gfollow[p.gid])));
-  const done = postedToday(user.uid);
+  const done = user ? postedToday(user.uid) : false;
   // swipe left / right anywhere on the page to move between the tabs
   const TABS = ['feeds', 'groups', 'following', 'board'];
   const sw = {};
@@ -276,17 +275,18 @@ export function Community({ user, data, toast }) {
 
       <div key={tab} class="tabslide">
       {tab === 'board' && <Leaderboard results={results} me={user} toast={toast} />}
-      {tab === 'groups' && <GroupsTab me={user} toast={toast} />}
+      {tab === 'groups' && (user ? <GroupsTab me={user} toast={toast} /> : <Locked onLogin={() => go('/login')} text={t('Log in with Google to create and join groups and call challenges.')} />)}
+      {tab === 'following' && !user && <Locked onLogin={() => go('/login')} text={t('Log in with Google to follow players and see their posts here.')} />}
 
-      {(tab === 'feeds' || tab === 'following') && shown.length === 0 && <Panel><div class="empty">{tab === 'following' ? t('Follow players to see their posts here.') : t('No posts yet.')}</div></Panel>}
-      {(tab === 'feeds' || tab === 'following') && shown.slice(0, tab === 'feeds' ? 1000 : 60).map((p, i) => [
+      {(tab === 'feeds' || (tab === 'following' && user)) && shown.length === 0 && <Panel><div class="empty">{tab === 'following' ? t('Follow players to see their posts here.') : t('No posts yet.')}</div></Panel>}
+      {(tab === 'feeds' || (tab === 'following' && user)) && shown.slice(0, tab === 'feeds' ? 1000 : 60).map((p, i) => [
         <PostCard key={p.id} p={p} me={user} results={results} stats={stats(p.uid)} onChange={refresh} toast={toast} onEdit={(x) => setComposer({ edit: x })} />,
         (i + 1) % AD_FEED_EVERY === 0 ? <NativeAdCard key={`ad${tab}${i}`} /> : null,
       ])}
       {tab === 'feeds' && shown.length > 0 && !C.feedEnd && <button class="btn ghost" style="margin:6px 0 90px;height:46px" disabled={moreBusy} onClick={async () => { setMoreBusy(true); await loadMorePosts(); setMoreBusy(false); }}>{moreBusy ? t('Loading…') : t('Load more')}</button>}
       </div>
 
-      {tab === 'feeds' && <Fab label={t('Place your prediction')} onClick={() => (done ? toast(t('You have already posted today. See your post in Profile.')) : setComposer({}))} />}
+      {tab === 'feeds' && <Fab label={t('Place your prediction')} onClick={() => (!user ? (toast(t('Log in to post your prediction')), go('/login')) : done ? toast(t('You have already posted today. See your post in Profile.')) : setComposer({}))} />}
       {composer && <Composer me={user} edit={composer.edit} toast={toast} onClose={() => setComposer(null)} onDone={() => { setComposer(null); refresh(); }} />}
     </div>
   );
