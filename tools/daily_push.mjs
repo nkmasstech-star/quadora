@@ -8,6 +8,9 @@
 // --show <YYYY-MM-DD> prints the three texts for that IST date without sending.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const STATE = 'tools/daily_push.json';
 const DRY = process.argv.includes('--dry');
@@ -51,9 +54,10 @@ function winsTitle(wins, when) {
   const more = wins.length > 2 ? ` +${wins.length - 2} more wins` : '';
   return `🎉 ${when === 'today' ? "Today's" : "Yesterday's"} wins: ${head}${more}`;
 }
+const nice = (iso) => new Date(Date.parse(iso)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', ',');
 function morningMsg(iso, wins) {
   const l = morningLine(iso);
-  if (wins.length) return { title: winsTitle(wins, 'yesterday'), body: `${l.t}. Open Q Spot 4D 🍀`, route: '/predictions' };
+  if (wins.length) return { title: winsTitle(wins, 'yesterday'), body: `${l.t}. Open Q Spot 4D 🍀`, route: '/predictions', wins, when: `Yesterday · ${nice(addDays(iso, -1))}` };
   return { title: `🔮 ${l.t}`, body: `${l.b} Good luck! 🍀`, route: '/predictions' };
 }
 function liveMsg(iso) {
@@ -63,7 +67,7 @@ function liveMsg(iso) {
   return { title: '🔴 GD Lotto live results start in 10 mins', body: 'Open Q Spot 4D to watch live 🍀', route: '/home' };
 }
 function doneMsg(iso, wins) {
-  if (wins.length) return { title: winsTitle(wins, 'today'), body: 'All results & predictions are updated. Check your predictions too! 🍀', route: '/predictions' };
+  if (wins.length) return { title: winsTitle(wins, 'today'), body: 'Full results updated. Check your predictions too! 🍀', route: '/predictions', wins, when: `Today · ${nice(iso)}` };
   return { title: drawsOn(iso).length === 1 ? '✅ Today\'s GD Lotto result is updated' : "✅ Today's 4D results are all updated", body: 'Check if your predictions won. Open Q Spot 4D 🍀', route: '/home' };
 }
 
@@ -99,32 +103,55 @@ function winsOn(iso, draws) {
     const seen = new Set();
     (p.numbers || []).forEach((n) => all.forEach(([prize, got]) => {
       const k = g + n + prize;
-      if (got && norm(got) === norm(n) && !seen.has(k)) { seen.add(k); out.push({ game: g, number: n, prize }); }
+      if (got && norm(got) === norm(n) && !seen.has(k + got)) { seen.add(k + got); out.push({ game: g, number: n, prize, result: got }); }
     }));
   }
   return out.sort((a, b) => PRIZE[a.prize] - PRIZE[b.prize] || ORDER.indexOf(a.game) - ORDER.indexOf(b.game));
 }
 
 // ---------- send ----------
-async function token(sa) {
+async function token(sa, scope = 'https://www.googleapis.com/auth/firebase.messaging') {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   const head = b64({ alg: 'RS256', typ: 'JWT' });
-  const body = b64({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3000 });
+  const body = b64({ iss: sa.client_email, scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3000 });
   const sig = crypto.createSign('RSA-SHA256').update(`${head}.${body}`).sign(sa.private_key, 'base64url');
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${head}.${body}.${sig}` });
   if (!r.ok) throw new Error('token ' + r.status);
   return (await r.json()).access_token;
 }
+// win-proof picture (tools/win_image.py) uploaded to Firebase Storage; on any problem the push goes without it
+async function winPicture(msg, kind, sa) {
+  if (!msg.wins || !msg.wins.length) return null;
+  try {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'win-'));
+    fs.writeFileSync(path.join(dir, 'in.json'), JSON.stringify({ when: msg.when, wins: msg.wins }));
+    execFileSync('python3', ['tools/win_image.py', path.join(dir, 'in.json'), path.join(dir, 'out.png')], { stdio: 'inherit', timeout: 60000 });
+    const png = fs.readFileSync(path.join(dir, 'out.png'));
+    if (DRY || !sa) { fs.copyFileSync(path.join(dir, 'out.png'), `/tmp/win-${kind}.png`); console.log('picture at', `/tmp/win-${kind}.png`); return null; }
+    const tok = await token(sa, 'https://www.googleapis.com/auth/devstorage.read_write');
+    const bucket = 'qspot4d.firebasestorage.app';
+    const name = `push/win-${istDate(Date.now())}-${kind}-${Date.now()}.png`;
+    const dl = crypto.randomUUID();
+    const b = 'qspotwin' + Date.now();
+    const meta = JSON.stringify({ name, contentType: 'image/png', cacheControl: 'public, max-age=604800', metadata: { firebaseStorageDownloadTokens: dl } });
+    const body = Buffer.concat([Buffer.from(`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: image/png\r\n\r\n`), png, Buffer.from(`\r\n--${b}--`)]);
+    const r = await fetch(`https://storage.googleapis.com/upload/storage/v1/b/${bucket}/o?uploadType=multipart`, { method: 'POST', headers: { authorization: `Bearer ${tok}`, 'content-type': `multipart/related; boundary=${b}` }, body });
+    if (!r.ok) { console.log('picture upload', r.status, (await r.text()).slice(0, 200)); return null; }
+    return `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(name)}?alt=media&token=${dl}`;
+  } catch (e) { console.log('picture failed:', e.message); return null; }
+}
+
 async function send(msg, kind) {
-  console.log('PUSH', JSON.stringify(msg));
+  console.log('PUSH', JSON.stringify({ title: msg.title, body: msg.body, wins: (msg.wins || []).length }));
+  const sa = process.env.FCM_SA ? JSON.parse(process.env.FCM_SA) : null;
+  const image = await winPicture(msg, kind, sa);
   if (DRY) return true;
-  if (!process.env.FCM_SA) { console.log('FCM_SA not set: not sent'); return false; }
-  const sa = JSON.parse(process.env.FCM_SA);
+  if (!sa) { console.log('FCM_SA not set: not sent'); return false; }
   const at = await token(sa);
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
     method: 'POST', headers: { authorization: `Bearer ${at}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ message: { condition: `'results' in topics || 'd_${kind}' in topics`, notification: { title: msg.title, body: msg.body }, data: { route: msg.route }, android: { priority: 'high' } } }),
+    body: JSON.stringify({ message: { condition: `'results' in topics || 'd_${kind}' in topics`, notification: { title: msg.title, body: msg.body, ...(image ? { image } : {}) }, data: { route: msg.route }, android: { priority: 'high', ...(image ? { notification: { image } } : {}) } } }),
   });
   console.log('push ->', r.status);
   if (!r.ok) console.log(await r.text());
@@ -140,6 +167,8 @@ if (si > 0) {
   console.log('1 morning', morningMsg(iso, winsOn(addDays(iso, -1), draws)));
   console.log('2 live   ', liveMsg(iso));
   console.log('3 done   ', doneMsg(iso, winsOn(iso, draws)));
+  if (process.argv.includes('--testpic')) { const sa = process.env.FCM_SA ? JSON.parse(process.env.FCM_SA) : null; const m = doneMsg(iso, winsOn(iso, draws)); console.log('TEST PICTURE URL', await winPicture(m, 'test', sa)); }
+  if (process.argv.includes('--pics')) { await winPicture(morningMsg(iso, winsOn(addDays(iso, -1), draws)), 'morning', null); await winPicture(doneMsg(iso, winsOn(iso, draws)), 'done', null); }
   process.exit(0);
 }
 
