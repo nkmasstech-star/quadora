@@ -47,7 +47,7 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // native debug symbols for the .so files inside the libraries (Play crash reports)
-            ndk { debugSymbolLevel 'SYMBOL_TABLE' }
+            ndk { debugSymbolLevel 'FULL' }
         }
         // same as release (R8 on) but signed with the fixed debug key, so it can be installed and tested before a real release
         staging {
