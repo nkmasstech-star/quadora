@@ -864,6 +864,10 @@ const MONTHS = [
   ['Choose which notifications you get in Settings', 'Pilih pemberitahuan yang anda mahu dalam Tetapan', '在设置中选择你想收到的通知', 'எந்த நோட்டிஃபிகேஷன் வேண்டும் என்று Settings-ல் தேர்வு செய்யலாம்', 'ជ្រើសការជូនដំណឹងដែលអ្នកចង់បាននៅក្នុងការកំណត់'],
   ['Get notified when players like, comment, follow or share your posts', 'Terima pemberitahuan apabila pemain suka, komen, ikut atau kongsi hantaran anda', '有玩家点赞、评论、关注或分享你的帖子时通知你', 'உங்கள் பதிவுக்கு லைக், கமெண்ட், ஃபாலோ, ஷேர் வந்தால் நோட்டிஃபிகேஷன் வரும்', 'ទទួលការជូនដំណឹងពេលមានអ្នកចូលចិត្ត បញ្ចេញមតិ តាមដាន ឬចែករំលែក'],
   ['Daily alerts: morning predictions, live results and your wins', 'Makluman harian: ramalan pagi, keputusan langsung dan kemenangan', '每日提醒：早晨预测、直播开奖和中奖', 'தினசரி அலர்ட்: காலை கணிப்புகள், லைவ் முடிவுகள், வெற்றிகள்', 'ការជូនដំណឹងប្រចាំថ្ងៃ៖ ការទស្សន៍ទាយពេលព្រឹក លទ្ធផលផ្ទាល់ និងការឈ្នះ'],
+  ['Win pictures in notifications when our predictions hit', 'Gambar kemenangan dalam pemberitahuan apabila ramalan kami kena', '预测命中时，通知中显示中奖图片', 'நம் கணிப்புகள் வெற்றி பெற்றால் நோட்டிஃபிகேஷனில் வெற்றிப் படம்', 'រូបភាពឈ្នះក្នុងការជូនដំណឹង ពេលការទស្សន៍ទាយត្រូវ'],
+  ['Smarter comment filter: normal words are no longer blocked', 'Penapis komen lebih bijak: perkataan biasa tidak lagi disekat', '更智能的评论过滤：普通词语不再被拦截', 'சிறந்த கமெண்ட் வடிகட்டி: சாதாரண வார்த்தைகள் இனி தடுக்கப்படாது', 'តម្រងមតិឆ្លាតជាងមុន៖ ពាក្យធម្មតាលែងត្រូវបានរារាំង'],
+  ['Better full-screen display on new Android phones', 'Paparan skrin penuh lebih baik pada telefon Android baharu', '新款 Android 手机全屏显示更佳', 'புதிய Android போன்களில் சிறந்த முழுத்திரை காட்சி', 'ការបង្ហាញពេញអេក្រង់ល្អជាងលើទូរស័ព្ទ Android ថ្មី'],
+  ['Stability and crash-report improvements', 'Penambahbaikan kestabilan dan laporan ranap', '稳定性和崩溃报告改进', 'நிலைத்தன்மை மற்றும் கிராஷ் அறிக்கை மேம்பாடுகள்', 'កែលម្អស្ថេរភាព និងរបាយការណ៍គាំង'],
 ];
 
 const IDX = { en: 0, ms: 1, zh: 2, ta: 3, km: 4 };

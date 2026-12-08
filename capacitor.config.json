@@ -10,14 +10,15 @@
       "launchFadeOutDuration": 0,
       "backgroundColor": "#000000"
     },
-    "StatusBar": {
-      "style": "LIGHT",
-      "backgroundColor": "#000000"
-    },
     "FirebaseAuthentication": {
       "providers": [
         "google.com"
       ]
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "LIGHT"
     }
   }
 }

@@ -11,10 +11,10 @@ import { PLAY_URL } from './config.js';
 
 // keep this list short; it is shown once after an update
 const WHATS_NEW = [
-  'Use the app without logging in: predictions, results, analysis and the Community feed',
-  'Choose which notifications you get in Settings',
-  'Get notified when players like, comment, follow or share your posts',
-  'Daily alerts: morning predictions, live results and your wins',
+  'Win pictures in notifications when our predictions hit',
+  'Smarter comment filter: normal words are no longer blocked',
+  'Better full-screen display on new Android phones',
+  'Stability and crash-report improvements',
 ];
 
 const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };

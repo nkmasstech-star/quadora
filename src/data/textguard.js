@@ -4,6 +4,9 @@
 export const COMMENT_MAX = 200;
 
 // keep this list in step with okText() in firestore.rules
+// short words that also sit inside normal words (stupid -> upi, Kothari -> otha) are matched as whole words only
+export const WHOLE_WORDS = ['upi', 'sial', 'babi', 'otha', 'puki', 'punda', 'sunni', 'oombu', 'bodoh', 'lancau', 'sure no', 'pm me', 'dm me', 'line id'];
+const WHOLE_RE = new RegExp(`(^|[^a-z0-9])(${WHOLE_WORDS.join('|')})([^a-z0-9]|$)`);
 export const BLOCK_WORDS = [
   'http', 'www.', '.com', '.net', '.org', '.in/', '.my/', 'wa.me', 't.me', 'bit.ly',
   'whatsapp', 'whats app', 'watsapp', 'wtsapp', 'telegram', 'tele gram', 'wechat', 'line id', 'signal app', 'imo app',
@@ -25,6 +28,6 @@ export function checkComment(text) {
   if (s.length > COMMENT_MAX) return 'Keep it under 200 characters.';
   const low = s.toLowerCase();
   if (PHONE.some((r) => r.test(low))) return 'Phone numbers are not allowed in comments.';
-  if (BLOCK_WORDS.some((w) => low.includes(w))) return 'Links, contact details, payment requests and bad words are not allowed.';
+  if (BLOCK_WORDS.some((w) => !WHOLE_WORDS.includes(w) && low.includes(w)) || WHOLE_RE.test(low)) return 'Links, contact details, payment requests and bad words are not allowed.';
   return '';
 }

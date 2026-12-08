@@ -1,7 +1,7 @@
 import { subscribeAdmin } from './push.js';
 import { useState, useEffect, useCallback } from 'preact/hooks';
 import { App as CapApp } from '@capacitor/app';
-import { StatusBar, Style } from '@capacitor/status-bar';
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { loadAll } from './data/store.js';
 import { t, setLang as applyLang } from './i18n.js';
 import { IconQ, IconTrophy, IconSearch, IconUser, IconUsers } from './icons.jsx';
@@ -102,8 +102,8 @@ export function App() {
     const bg = { light: '#F3F5FA', black: '#000000', charcoal: '#12100E', teal: '#0B1519' }[theme];
     if (meta) meta.setAttribute('content', bg);
     try {
-      StatusBar.setStyle({ style: theme === 'light' ? Style.Light : Style.Dark }).catch(() => {});
-      StatusBar.setBackgroundColor({ color: bg }).catch(() => {});
+      // edge-to-edge (Android 15+): bars are transparent, only the icon colour follows the theme
+      SystemBars.setStyle({ style: theme === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => {});
     } catch (e) { /* web */ }
   }, [theme]);
   // red dot on the bell = unread likes/follows + result alerts and announcements not opened yet

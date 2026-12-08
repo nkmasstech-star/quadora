@@ -975,3 +975,5 @@ label.gtype { cursor: pointer; }
 .np-row .toggle { width: 40px; height: 24px; }
 .np-row .toggle::after { width: 18px; height: 18px; }
 .np-row .toggle.on::after { transform: translateX(16px); }
+/* edge-to-edge: page colour strip behind the transparent status bar, so scrolled content never shows under the clock and icons */
+body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 9999; pointer-events: none; }
