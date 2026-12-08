@@ -1,6 +1,6 @@
 // The only automatic pushes now (old app: topic "results"; v1.4+: d_morning / d_live / d_done, each switchable in Settings), at most 3 a day, India time (IST):
 //   1. morning  - 5:30 AM IST: which predictions are ready today (weekday text), yesterday's wins first if any
-//   2. live     - 10 min before today's first draw goes live (SG 4:00 PM, MY 4:30 PM, GD 5:45 PM IST)
+//   2. live     - 10 min before today's first draw goes live (SG 4:00 PM, MY 4:30 PM, GD 4:55 PM IST)
 //   3. done     - 1 hour after every one of today's draws has its full result: today's wins, or "all updated"
 // Run it often (every few minutes); each push goes out once per day. State: tools/daily_push.json.
 // Wins = the app's official predictions (predictions.json / pred_history.json) matched against the results,
@@ -20,7 +20,8 @@ const ORDER = ['magnum', 'toto', 'damacai', 'singapore', 'gdlotto'];
 const PRIZE = { '1st': 1, '2nd': 2, '3rd': 3, Special: 4, Consolation: 5 };
 const SPECIAL = new Set(JSON.parse(fs.readFileSync('public/data/special_draws.json', 'utf8')).malaysia || []);
 // draw start in UTC minutes of the day
-const DRAW_UTC = { singapore: 10 * 60 + 30, magnum: 11 * 60, toto: 11 * 60, damacai: 11 * 60, gdlotto: 12 * 60 + 15 };
+// when the first live numbers appear on the results site (UTC minutes): GD Lotto shows its first numbers ~11:25 UTC (4:55 PM IST)
+const DRAW_UTC = { singapore: 10 * 60 + 30, magnum: 11 * 60, toto: 11 * 60, damacai: 11 * 60, gdlotto: 11 * 60 + 25 };
 const MKT = 'Magnum · Toto · Da Ma Cai';
 const ALL = 'Magnum · Toto · Da Ma Cai · Singapore · GD Lotto';
 
