@@ -4,7 +4,8 @@ android {
     namespace = "com.quadora.app"
     compileSdk = rootProject.ext.compileSdkVersion
     // NDK on the GitHub runner: lets the release bundle include native debug symbols (Play warning)
-    if (System.getenv('ANDROID_NDK_LATEST_HOME')) { ndkPath = System.getenv('ANDROID_NDK_LATEST_HOME') }
+    def ndkHome = System.getenv('ANDROID_NDK_LATEST_HOME')
+    if (ndkHome) { ndkVersion = new File(ndkHome).name; ndkPath = ndkHome }
     defaultConfig {
         applicationId "com.quadora.app"
         minSdkVersion rootProject.ext.minSdkVersion
