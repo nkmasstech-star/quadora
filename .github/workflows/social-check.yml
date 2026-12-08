@@ -13,4 +13,5 @@ jobs:
           FCM_SA: ${{ secrets.FCM_SA }}
         run: |
           python3 -m pip install --user --break-system-packages pillow || true
-          node tools/daily_push.mjs --show 2026-12-02 --testpic
+          node tools/daily_push.mjs --show 2026-12-02 --testpic | tee out.txt
+          U=$(grep -o 'https://firebasestorage[^ ]*' out.txt | head -1); curl -s -o p.png -w 'FETCH %{http_code} %{content_type} %{size_download}\n' "$U"
