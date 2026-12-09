@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mass tech · Admin</title>
+<link rel="icon" href="/favicon.svg">
+<script src="/theme.js"></script>
+<style>
+:root{--bg:#f6f9fc;--card:#fff;--side:#fff;--text:#0f1b2d;--muted:#5b6b80;--acc:#1e88e5;--acc2:#e8f2fd;--border:#e3ebf4;--shadow:0 6px 18px rgba(16,42,80,.07);--btn:#1e88e5;--btntext:#fff;--red:#e5484d;--red2:rgba(229,72,77,.12);--ok:#1f9d55;color-scheme:light}
+[data-theme=dark]{--bg:#0a1324;--card:#121d33;--side:#0f1a2e;--text:#eef2f8;--muted:#9aa8bf;--acc:#f5b942;--acc2:rgba(245,185,66,.13);--border:rgba(255,255,255,.09);--shadow:0 8px 24px rgba(0,0,0,.35);--btn:#f5b942;--btntext:#1a1300;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Segoe UI',Roboto,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:flex;min-height:100vh}
+.side{width:250px;flex:none;background:var(--side);border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-bottom:10px}
+.mk{width:34px;height:34px;border-radius:10px;background:var(--btn);color:var(--btntext);display:grid;place-items:center;font-weight:900}
+.lbl{font-size:11px;letter-spacing:1.5px;color:var(--muted);margin:12px 6px 4px}
+.appbtn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:transparent;cursor:pointer;font-weight:600;text-align:left;width:100%}
+.appbtn img{width:30px;height:30px;border-radius:8px}.appbtn.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.mi{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:10px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px}
+.mi:hover{color:var(--text)}.mi.on{background:var(--btn);color:var(--btntext);font-weight:700}.mi[hidden]{display:none}
+.sbot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.tt{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:9px 12px;cursor:pointer;font-weight:600;font-size:14px;text-align:left}
+.who{font-size:12px;color:var(--muted);word-break:break-all}
+.main{flex:1;min-width:0;padding:24px 30px 60px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}.hd h1{font-size:22px;margin:0}
+.burger{display:none;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:6px 12px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.st{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow);cursor:default}.st span{font-size:13px;color:var(--muted)}.st b{display:block;font-size:26px;margin-top:4px}.st.red b{color:var(--red)}
+.box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}.box h2{font-size:17px;margin:0 0 12px}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid var(--border);background:var(--card);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:14px;color:var(--muted);font-weight:600}.tabs button.on{background:var(--btn);color:var(--btntext);border-color:transparent}
+.item{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}.item.hot{border-color:var(--red)}
+.meta{font-size:12px;color:var(--muted)}.rep{color:var(--red);font-weight:700}
+.nums{font-family:ui-monospace,Consolas,monospace;font-size:15px;margin:6px 0;letter-spacing:.5px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.b{border:1px solid var(--border);background:transparent;border-radius:9px;padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600}
+.b.p{background:var(--btn);color:var(--btntext);border-color:transparent}.b.k{background:var(--acc2);color:var(--acc);border-color:transparent}.b.r{background:var(--red2);color:var(--red);border-color:transparent}
+.b:disabled{opacity:.5;cursor:default}
+.big{display:block;width:100%;padding:12px;border-radius:12px;border:0;background:var(--btn);color:var(--btntext);font-weight:700;cursor:pointer;margin-top:12px;font-size:15px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px}textarea{min-height:70px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:12px}.tg small{display:block;color:var(--muted);font-size:12px}
+.sw{width:46px;height:26px;border-radius:13px;background:#8a94a6;position:relative;border:0;cursor:pointer;flex:none}.sw:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}.sw.on{background:var(--btn)}.sw.on:after{left:23px}
+.msg{font-size:13px;margin-top:8px}.ok{color:var(--ok)}.err{color:var(--red)}
+.empty{color:var(--muted);padding:12px 0}
+.user{display:flex;gap:12px;align-items:flex-start}.av{width:42px;height:42px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:800;flex:none;overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--red2);color:var(--red);font-weight:700;margin-left:6px}
+.gate{max-width:420px;margin:60px auto;text-align:center}.gate img{width:72px;height:72px;border-radius:18px}
+.photo{width:120px;height:120px;border-radius:14px;object-fit:cover;border:1px solid var(--border)}
+code{font-family:ui-monospace,Consolas,monospace}
+@media(max-width:860px){.side{position:fixed;left:-270px;z-index:20;transition:.2s;box-shadow:var(--shadow)}.side.open{left:0}.burger{display:block}.main{padding:16px 14px 50px}.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><span class="mk">M</span>Mass tech Admin</div>
+    <div class="lbl">APP</div>
+    <button class="appbtn" data-app="malabar"><img src="/img/malabar.png" alt="">Malabar Results</button>
+    <button class="appbtn" data-app="qspot"><img src="/img/qspot.png" alt="">Q Spot 4D</button>
+    <div class="lbl">MENU</div>
+    <button class="mi" data-v="dash">📊 Dashboard</button>
+    <button class="mi" data-v="reports">🚩 Reports &amp; Moderation</button>
+    <button class="mi" data-v="users">👤 Users</button>
+    <button class="mi" data-v="push">🔔 Send notification</button>
+    <button class="mi" data-v="switches">⚙️ App switches</button>
+    <button class="mi" data-v="results">✍️ Result entry</button>
+    <div class="sbot">
+      <button class="tt" data-tt onclick="mtToggle()">🌙 Dark</button>
+      <div class="who" id="who"></div>
+      <a href="/" class="who">← Mass tech website</a>
+    </div>
+  </aside>
+  <main class="main"><div class="hd"><button class="burger" id="burger">☰</button><h1 id="title">Admin</h1><span class="meta" id="sub"></span></div><div id="view"></div></main>
+</div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, getCountFromServer, increment, startAt, endAt } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const ADMIN = 'nkmasstech@gmail.com';
+const APPS = {
+  malabar: {
+    name: 'Malabar Results', mute: 'banUntil', cmtField: 'cmt',
+    fb: { apiKey: 'AIzaSyC7jbvJancYbKhfPpJAY5oKmL29tTZ2LsY', authDomain: 'malabar-results.firebaseapp.com', projectId: 'malabar-results', storageBucket: 'malabar-results.firebasestorage.app', messagingSenderId: '946784364439', appId: '1:946784364439:web:2134e0f5fd2d19269d46d2' },
+    routes: [['/home', 'Home (results)'], ['/nk', 'NK predictions'], ['/4d', '4D'], ['/community', 'Community'], ['/poll', 'Voting']],
+    menu: ['dash', 'reports', 'users', 'push', 'switches'],
+  },
+  qspot: {
+    name: 'Q Spot 4D', mute: 'commentBanUntil', cmtField: 'comments',
+    fb: { apiKey: 'AIzaSyB-F6_5oWWZK4v6n5krWUBNSQvIMMBHk5g', authDomain: 'qspot4d.firebaseapp.com', projectId: 'qspot4d', storageBucket: 'qspot4d.firebasestorage.app', messagingSenderId: '1012098386722', appId: '1:1012098386722:web:a7bbf88c78f2611e84f37b' },
+    routes: [['/predictions', 'Predictions'], ['/home', 'Results'], ['/straight', 'Straight charts'], ['/community', 'Community'], ['/lucky', 'Lucky game'], ['/poll', 'Voting poll']],
+    menu: ['dash', 'reports', 'users', 'push', 'results'],
+  },
+};
+for (const [k, a] of Object.entries(APPS)) { a.key = k; a.app = initializeApp(a.fb, k); a.auth = getAuth(a.app); a.db = getFirestore(a.app); a.user = undefined; }
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = (ms) => { try { return new Date(Number(ms)).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+const DAY = 864e5;
+const istMidnight = () => { const n = Date.now() + 5.5 * 36e5; return n - (n % DAY) - 5.5 * 36e5; };
+const VIEW = $('#view');
+const S = { app: localStorage.getItem('mt_admin_app') || 'malabar', v: localStorage.getItem('mt_admin_v') || 'dash' };
+const A = () => APPS[S.app];
+const TITLES = { dash: 'Dashboard', reports: 'Reports & Moderation', users: 'Users', push: 'Send notification', switches: 'App switches', results: 'Result entry' };
+
+// ---------- shell ----------
+document.querySelectorAll('.appbtn').forEach((b) => b.onclick = () => { S.app = b.dataset.app; if (!A().menu.includes(S.v)) S.v = 'dash'; go(); });
+document.querySelectorAll('.mi').forEach((b) => b.onclick = () => { S.v = b.dataset.v; go(); });
+$('#burger').onclick = () => $('#side').classList.toggle('open');
+function go() {
+  localStorage.setItem('mt_admin_app', S.app); localStorage.setItem('mt_admin_v', S.v);
+  $('#side').classList.remove('open');
+  document.querySelectorAll('.appbtn').forEach((b) => b.classList.toggle('on', b.dataset.app === S.app));
+  document.querySelectorAll('.mi').forEach((b) => { b.hidden = !A().menu.includes(b.dataset.v); b.classList.toggle('on', b.dataset.v === S.v); });
+  $('#title').textContent = A().name + ' · ' + TITLES[S.v];
+  const u = A().user;
+  $('#who').innerHTML = u ? `● ${esc(u.email)}<br><a href="#" id="out">Sign out of ${esc(A().name)}</a>` : '';
+  if ($('#out')) $('#out').onclick = (e) => { e.preventDefault(); signOut(A().auth); };
+  if (u === undefined) { VIEW.innerHTML = '<div class="empty">Loading…</div>'; return; }
+  if (!u) return gate();
+  if (u.email !== ADMIN || !u.emailVerified) { VIEW.innerHTML = `<div class="gate box"><p class="err">${esc(u.email)} is not allowed.</p><button class="big" id="so">Sign out</button></div>`; $('#so').onclick = () => signOut(A().auth); return; }
+  ({ dash, reports, users, push, switches, results })[S.v]();
+}
+function gate() {
+  VIEW.innerHTML = `<div class="gate box"><img src="/img/${S.app === 'malabar' ? 'malabar' : 'qspot'}.png" alt=""><h2>${esc(A().name)}</h2><p class="meta">Sign in with ${ADMIN} to manage this app.</p><button class="big" id="in">Sign in with Google</button><div class="msg err" id="m"></div></div>`;
+  $('#in').onclick = async () => { try { const p = new GoogleAuthProvider(); p.setCustomParameters({ login_hint: ADMIN }); await signInWithPopup(A().auth, p); } catch (e) { $('#m').textContent = e.message; } };
+}
+for (const a of Object.values(APPS)) onAuthStateChanged(a.auth, (u) => { a.user = u; if (a.key === S.app) go(); });
+const busy = (b, t) => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = t || '…'; };
+const done = (b, t, cls) => { b.textContent = t; b.className = 'b ' + (cls || ''); };
+const fail = (el, e) => { el.insertAdjacentHTML('beforeend', `<div class="msg err">${esc(e.message || e)}</div>`); };
+const count = async (q) => { try { return (await getCountFromServer(q)).data().count; } catch (e) { return '–'; } };
+
+// ---------- names ----------
+const NAMES = {};
+async function userOf(a, uid) {
+  const k = a.key + uid; if (NAMES[k]) return NAMES[k];
+  try { const s = await getDoc(doc(a.db, 'users', uid)); NAMES[k] = s.exists() ? { uid, ...s.data() } : { uid, name: 'Player (deleted)' }; } catch (e) { NAMES[k] = { uid, name: 'Player' }; }
+  return NAMES[k];
+}
+const isMuted = (a, u) => (u[a.mute] || 0) > Date.now();
+
+// ---------- dashboard ----------
+async function dash() {
+  const a = A(), db = a.db;
+  VIEW.innerHTML = `<div class="stats"><div class="st"><span>Total players</span><b id="s1">…</b></div><div class="st"><span>Posts today</span><b id="s2">…</b></div><div class="st red"><span>Reported posts</span><b id="s3">…</b></div><div class="st red"><span>Reported photos</span><b id="s4">…</b></div></div>
+  <div class="cols"><div class="box"><h2>🚩 Latest reported posts</h2><div id="rl"><div class="empty">Loading…</div></div><button class="b k" id="more">Open Reports &amp; Moderation →</button></div>
+  <div><div class="box"><h2>⚡ Quick actions</h2><div class="btns"><button class="b p" data-go="push">🔔 Send notification</button>${a.key === 'malabar' ? '<button class="b" data-go="switches">⚙️ App switches</button>' : '<button class="b" data-go="results">✍️ Result entry</button>'}<button class="b" data-go="users">👤 Find a player</button></div></div>
+  <div class="box"><h2>🔇 Muted players</h2><div id="ml" class="meta">Loading…</div></div></div></div>`;
+  VIEW.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { S.v = b.dataset.go; go(); });
+  $('#more').onclick = () => { S.v = 'reports'; go(); };
+  $('#s1').textContent = await count(collection(db, 'users'));
+  $('#s2').textContent = await count(query(collection(db, 'posts'), where('at', '>=', istMidnight())));
+  $('#s3').textContent = await count(query(collection(db, 'posts'), where('reports', '>', 0)));
+  $('#s4').textContent = await count(query(collection(db, 'users'), where('photoReports', '>', 0)));
+  try {
+    const s = await getDocs(query(collection(db, 'posts'), where('reports', '>', 0), orderBy('reports', 'desc'), limit(3)));
+    const box = $('#rl'); box.innerHTML = s.empty ? '<div class="empty">No reported posts. 👍</div>' : '';
+    for (const d of s.docs) box.appendChild(await postCard(d));
+  } catch (e) { $('#rl').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  try {
+    const s = await getDocs(query(collection(db, 'users'), where(a.mute, '>', Date.now()), limit(20)));
+    $('#ml').innerHTML = s.empty ? 'Nobody is muted.' : s.docs.map((d) => `<div>${esc(d.data().name || 'Player')} · until ${when(d.data()[a.mute])}</div>`).join('');
+  } catch (e) { $('#ml').textContent = e.message; }
+}
+
+// ---------- posts ----------
+function postBody(a, p) {
+  if (a.key === 'malabar') return `<div class="nums">${(p.sets || []).map((x) => esc(typeof x === 'object' ? (x.n || x.num || JSON.stringify(x)) : x)).join(' · ')}</div>${p.day ? `<div class="meta">for ${esc(p.day)}</div>` : ''}`;
+  return (p.picks || []).map((k) => `<div class="nums"><b>${esc(k.game)}</b> ${esc(k.format || '')} · ${esc(k.forDate || '')}<br>${(k.sets || []).map(esc).join(' ')}</div>`).join('');
+}
+async function postCard(d) {
+  const a = A(), p = d.data(), u = await userOf(a, p.uid);
+  let reasons = '';
+  if ((p.reports || 0) > 0) {
+    try { const rs = await getDocs(collection(a.db, 'posts', d.id, 'reports')); const c = {}; rs.forEach((r) => { const k = r.data().reason || 'Other'; c[k] = (c[k] || 0) + 1; }); reasons = Object.entries(c).map(([k, n]) => `${esc(k)} ×${n}`).join(' · '); } catch (e) { reasons = ''; }
+  }
+  const el = document.createElement('div'); el.className = 'item' + ((p.reports || 0) >= 3 ? ' hot' : '');
+  el.innerHTML = `<div><b>${esc(u.name)}</b>${isMuted(a, u) ? '<span class="pill">muted</span>' : ''} <span class="meta">· ${when(p.at)} · ❤ ${p.up || 0}${(p.reports || 0) > 0 ? ` · <span class="rep">${p.reports} report${p.reports > 1 ? 's' : ''}${p.reports >= 3 ? ' · hidden in app' : ''}</span>` : ''}</span></div>
+    ${reasons ? `<div class="meta">${reasons}</div>` : ''}${postBody(a, p)}${p.text ? `<div>“${esc(p.text)}”</div>` : ''}
+    <div class="btns">${(p.reports || 0) > 0 ? '<button class="b k" data-a="keep">Keep (clear reports)</button>' : ''}<button class="b r" data-a="del">Delete post</button><button class="b" data-a="m7">Mute player 7 days</button><button class="b r" data-a="m365">Ban 1 year</button></div>`;
+  el.querySelectorAll('button').forEach((b) => b.onclick = async () => {
+    const act = b.dataset.a;
+    if (act === 'del' && !confirm('Delete this post for everyone? This cannot be undone.')) return;
+    if (act.startsWith('m') && !confirm(`${act === 'm7' ? 'Mute' : 'Ban'} ${u.name} for ${act === 'm7' ? '7 days' : '1 year'}? They cannot post or comment until then.`)) return;
+    busy(b);
+    try {
+      if (act === 'keep' || act === 'del') { const rs = await getDocs(collection(a.db, 'posts', d.id, 'reports')); await Promise.all(rs.docs.map((r) => deleteDoc(r.ref))); }
+      if (act === 'keep') { await updateDoc(d.ref, { reports: 0 }); done(b, 'Kept ✓', 'k'); }
+      if (act === 'del') { await deleteDoc(d.ref); el.style.opacity = .4; done(b, 'Deleted ✓', 'r'); }
+      if (act.startsWith('m')) { await mute(a, p.uid, act === 'm7' ? 7 : 365); done(b, 'Done ✓', 'k'); }
+    } catch (e) { b.disabled = false; b.textContent = b.dataset.t; fail(el, e); }
+  });
+  return el;
+}
+async function mute(a, uid, days) {
+  const u = await getDoc(doc(a.db, 'users', uid)); const strikes = ((u.exists() && u.data().strikes) || 0) + 1;
+  await updateDoc(doc(a.db, 'users', uid), days ? { strikes, [a.mute]: Date.now() + days * DAY } : { [a.mute]: 0 });
+  delete NAMES[a.key + uid];
+}
+
+// ---------- reports ----------
+async function reports() {
+  VIEW.innerHTML = `<div class="tabs"><button data-t="posts" class="on">Reported posts</button><button data-t="comments">Reported comments</button><button data-t="photos">Reported photos</button><button data-t="latest">Latest posts</button></div><div id="list"></div>`;
+  VIEW.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { VIEW.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b)); show(b.dataset.t); });
+  show('posts');
+}
+async function show(t) {
+  const a = A(), db = a.db, list = $('#list'); list.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    if (t === 'posts' || t === 'latest') {
+      const s = await getDocs(t === 'posts' ? query(collection(db, 'posts'), where('reports', '>', 0), orderBy('reports', 'desc'), limit(50)) : query(collection(db, 'posts'), orderBy('at', 'desc'), limit(40)));
+      list.innerHTML = s.empty ? `<div class="empty">${t === 'posts' ? 'No reported posts. 👍' : 'No posts yet.'}</div>` : '';
+      for (const d of s.docs) list.appendChild(await postCard(d));
+    } else if (t === 'comments') {
+      const items = [];
+      if (a.key === 'qspot') {
+        const s = await getDocs(query(collection(db, 'modq'), orderBy('at', 'desc'), limit(50)));
+        s.forEach((q) => items.push({ q, postId: q.data().postId, cid: q.data().cid, uid: q.data().uid, text: q.data().text, at: q.data().at }));
+      } else {
+        const ps = await getDocs(query(collection(db, 'posts'), orderBy('at', 'desc'), limit(80)));
+        for (const p of ps.docs.filter((x) => (x.data().cmt || 0) > 0)) {
+          const cs = await getDocs(query(collection(db, 'posts', p.id, 'comments'), where('reports', '>', 0)));
+          cs.forEach((c) => items.push({ postId: p.id, cid: c.id, uid: c.data().uid, text: c.data().text, at: c.data().at, reports: c.data().reports }));
+        }
+      }
+      list.innerHTML = items.length ? '' : '<div class="empty">No reported comments. 👍</div>';
+      for (const it of items) list.appendChild(await commentCard(it));
+    } else {
+      const s = await getDocs(query(collection(db, 'users'), where('photoReports', '>', 0), limit(50)));
+      list.innerHTML = s.empty ? '<div class="empty">No reported photos. 👍</div>' : '';
+      s.forEach((d) => list.appendChild(photoCard(d)));
+    }
+  } catch (e) { list.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+async function commentCard(it) {
+  const a = A(), u = await userOf(a, it.uid), el = document.createElement('div'); el.className = 'item';
+  const cref = doc(a.db, 'posts', it.postId, 'comments', it.cid);
+  let gone = false, reps = it.reports;
+  if (reps == null) { try { const c = await getDoc(cref); if (c.exists()) reps = c.data().reports || 0; else gone = true; } catch (e) { /* */ } }
+  el.innerHTML = `<div><b>${esc(u.name)}</b>${isMuted(a, u) ? '<span class="pill">muted</span>' : ''} <span class="meta">· ${when(it.at)} · <span class="rep">${reps ?? '?'} reports</span>${gone ? ' · already deleted' : ''}</span></div>
+    <div style="margin:6px 0;font-size:16px">“${esc(it.text)}”</div>
+    <div class="btns"><button class="b k" data-a="keep">Keep</button><button class="b r" data-a="del">Delete comment</button><button class="b r" data-a="mute">Delete + mute 7 days</button></div>`;
+  el.querySelectorAll('button').forEach((b) => b.onclick = async () => {
+    busy(b);
+    try {
+      if (b.dataset.a === 'keep') { if (!gone) await updateDoc(cref, { reports: 0 }); }
+      else if (!gone) { await deleteDoc(cref); await updateDoc(doc(a.db, 'posts', it.postId), { [a.cmtField]: increment(-1) }).catch(() => {}); }
+      if (b.dataset.a === 'mute') await mute(a, it.uid, 7);
+      if (it.q) await deleteDoc(it.q.ref);
+      el.innerHTML = '<div class="meta ok">Done ✓</div>';
+    } catch (e) { b.disabled = false; b.textContent = b.dataset.t; fail(el, e); }
+  });
+  return el;
+}
+function photoCard(d) {
+  const a = A(), u = d.data(), el = document.createElement('div'); el.className = 'item';
+  el.innerHTML = `<div class="user">${u.photo ? `<img class="photo" src="${esc(u.photo)}" alt="">` : '<div class="av">?</div>'}<div><b>${esc(u.name || 'Player')}</b><div class="meta"><span class="rep">${u.photoReports} photo report${u.photoReports > 1 ? 's' : ''}</span></div>
+    <div class="btns"><button class="b r" data-a="rm">Remove photo</button><button class="b k" data-a="keep">Keep photo</button></div></div></div>`;
+  el.querySelectorAll('button').forEach((b) => b.onclick = async () => {
+    busy(b);
+    try {
+      if (a.key === 'qspot') { const rs = await getDocs(collection(a.db, 'users', d.id, 'photoReports')); await Promise.all(rs.docs.map((r) => deleteDoc(r.ref))); }
+      await updateDoc(d.ref, b.dataset.a === 'rm' ? { photo: '', photoReports: 0 } : { photoReports: 0 });
+      el.innerHTML = `<div class="meta ok">${b.dataset.a === 'rm' ? 'Photo removed ✓' : 'Kept ✓'}</div>`;
+    } catch (e) { b.disabled = false; b.textContent = b.dataset.t; fail(el, e); }
+  });
+  return el;
+}
+
+// ---------- users ----------
+async function users() {
+  VIEW.innerHTML = `<div class="box"><h2>Find a player</h2><div class="row"><input id="q" placeholder="Type the start of the player's name (capitals matter)"><button class="b p" id="go" style="flex:none">Search</button></div><div class="meta" style="margin-top:6px">Or paste a player ID.</div></div><div id="ul"></div>`;
+  const run = async () => {
+    const a = A(), q = $('#q').value.trim(), ul = $('#ul'); if (!q) return;
+    ul.innerHTML = '<div class="empty">Searching…</div>';
+    try {
+      const found = new Map();
+      const byId = await getDoc(doc(a.db, 'users', q)).catch(() => null); if (byId && byId.exists()) found.set(byId.id, byId);
+      const s = await getDocs(query(collection(a.db, 'users'), orderBy('name'), startAt(q), endAt(q + ''), limit(25)));
+      s.forEach((d) => found.set(d.id, d));
+      ul.innerHTML = found.size ? '' : '<div class="empty">No player found.</div>';
+      for (const d of found.values()) ul.appendChild(userCard(d));
+    } catch (e) { ul.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  };
+  $('#go').onclick = run; $('#q').onkeydown = (e) => { if (e.key === 'Enter') run(); };
+}
+function userCard(d) {
+  const a = A(), u = d.data(), el = document.createElement('div'); el.className = 'item';
+  const m = isMuted(a, u);
+  el.innerHTML = `<div class="user"><div class="av">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc((u.name || '?')[0])}</div><div style="flex:1"><b>${esc(u.name || 'Player')}</b>${m ? `<span class="pill">muted until ${when(u[a.mute])}</span>` : ''}
+    <div class="meta">ID <code>${esc(d.id)}</code> · followers ${u.followers || 0} · strikes ${u.strikes || 0}${u.created ? ' · joined ' + when(u.created) : ''}</div>
+    <div class="btns"><button class="b" data-d="7">Mute 7 days</button><button class="b" data-d="30">Mute 30 days</button><button class="b r" data-d="365">Ban 1 year</button>${m ? '<button class="b k" data-d="0">Unmute</button>' : ''}${u.photo ? '<button class="b r" data-p="1">Remove photo</button>' : ''}<button class="b" data-l="1">Show posts</button></div><div class="pl"></div></div></div>`;
+  el.querySelectorAll('[data-d]').forEach((b) => b.onclick = async () => {
+    const days = Number(b.dataset.d);
+    if (days && !confirm(`${days === 365 ? 'Ban' : 'Mute'} ${u.name} for ${days} days? They cannot post or comment until then.`)) return;
+    busy(b); try { await mute(a, d.id, days); done(b, 'Done ✓', 'k'); } catch (e) { b.disabled = false; b.textContent = b.dataset.t; fail(el, e); }
+  });
+  const pb = el.querySelector('[data-p]'); if (pb) pb.onclick = async () => { busy(pb); try { await updateDoc(d.ref, { photo: '', photoReports: 0 }); done(pb, 'Removed ✓', 'k'); } catch (e) { fail(el, e); } };
+  el.querySelector('[data-l]').onclick = async (ev) => {
+    const box = el.querySelector('.pl'); box.innerHTML = '<div class="empty">Loading…</div>';
+    try { const s = await getDocs(query(collection(a.db, 'posts'), where('uid', '==', d.id), limit(20))); box.innerHTML = s.empty ? '<div class="empty">No posts.</div>' : ''; for (const p of s.docs.sort((x, y) => (y.data().at || 0) - (x.data().at || 0))) box.appendChild(await postCard(p)); } catch (e) { box.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  };
+  return el;
+}
+
+// ---------- notifications ----------
+async function push() {
+  const a = A(), REF = doc(a.db, 'pub', 'push');
+  VIEW.innerHTML = `<div class="cols"><div class="box"><h2>New notification</h2>
+    <label>Title (max 65)</label><input id="t" maxlength="65" placeholder="${a.key === 'malabar' ? 'Bumper draw today!' : 'Special draw today!'}">
+    <label>Message (max 240)</label><textarea id="b" maxlength="240" placeholder="Predictions are ready. Tap to see them."></textarea>
+    <label>When tapped, open</label><select id="r">${a.routes.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+    <label>Preview</label><div class="item" id="pv"></div>
+    <button class="big" id="send">Send to all ${esc(a.name)} users</button><div id="msg" class="msg"></div>
+    <div class="meta" style="margin-top:8px">Goes out within about 5 minutes. Notification text in English only.</div></div>
+    <div class="box"><h2>Sent recently</h2><div id="hist" class="meta">Loading…</div></div></div>`;
+  const pv = () => { $('#pv').innerHTML = `<b>${esc($('#t').value || 'Title')}</b><div class="meta">${esc($('#b').value || 'Message')}</div>`; };
+  $('#t').oninput = pv; $('#b').oninput = pv; pv();
+  const hist = async () => {
+    try { const s = await getDoc(REF); const q = (s.exists() && s.data().queue) || []; const sent = new Set((s.exists() && s.data().sent) || []);
+      $('#hist').innerHTML = q.length ? q.slice().reverse().slice(0, 15).map((x) => `<div class="item"><b>${esc(x.title)}</b><div>${esc(x.body)}</div><div class="meta">${when(x.at)} · opens ${esc(x.route || x.to)}${a.key === 'malabar' ? (sent.has(x.id) ? ' · <span class="ok">sent</span>' : ' · waiting') : ''}</div></div>`).join('') : 'Nothing sent yet.';
+    } catch (e) { $('#hist').textContent = e.message; }
+  };
+  $('#send').onclick = async () => {
+    const title = $('#t').value.trim(), body = $('#b').value.trim(), route = $('#r').value, msg = $('#msg');
+    if (!title) { msg.className = 'msg err'; msg.textContent = 'Please type a title.'; return; }
+    if (!confirm(`Send this notification to ALL ${a.name} users?\n\n${title}\n${body}`)) return;
+    $('#send').disabled = true;
+    try {
+      const s = await getDoc(REF); const old = s.exists() ? s.data() : {};
+      const q = (old.queue || []).filter((x) => Date.now() - x.at < 7 * DAY).slice(-30);
+      const item = { id: 'm' + Date.now().toString(36), title, body, at: Date.now(), ...(a.key === 'malabar' ? { to: route } : { route }) };
+      q.push(item);
+      await setDoc(REF, { queue: q }, { merge: true });
+      msg.className = 'msg ok'; msg.textContent = 'Queued ✓ It will reach phones within about 5 minutes.';
+      $('#t').value = ''; $('#b').value = ''; pv(); hist();
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+    $('#send').disabled = false;
+  };
+  hist();
+}
+
+// ---------- app switches (Malabar) ----------
+async function switches() {
+  const a = A(), REF = doc(a.db, 'pub', 'config');
+  VIEW.innerHTML = '<div class="empty">Loading…</div>';
+  let c = null;
+  try { const s = await getDoc(REF); if (s.exists()) c = s.data(); } catch (e) { /* */ }
+  if (!c) { try { c = await (await fetch('https://raw.githubusercontent.com/nkmasstech-star/nk-bhagyam/main/data/config.json?t=' + Date.now())).json(); } catch (e) { c = {}; } }
+  c = { winnings: true, winsFrom: '08-12-2026', ads: true, notice: null, update: null, ...c };
+  const sw = (k, on) => `<button class="sw${on ? ' on' : ''}" data-k="${k}" aria-label="${k}"></button>`;
+  VIEW.innerHTML = `<div class="cols"><div class="box"><h2>⚙️ Switches</h2>
+    <div class="tg"><div>Winnings<small>Show the Winnings list (NK) and winning history (4D)</small></div>${sw('winnings', c.winnings !== false)}</div>
+    <div class="tg"><div>Ads<small>Off = no ads anywhere (rewarded features open directly)</small></div>${sw('ads', c.ads !== false)}</div>
+    <div class="tg"><div>Wins shown from<small>Only wins on or after this date are listed</small></div><input id="wf" style="width:130px" value="${esc(c.winsFrom)}" placeholder="DD-MM-YYYY"></div>
+    <div class="tg"><div>Home notice<small>One message card on Home for everyone</small></div>${sw('notice', !!c.notice)}</div>
+    <div id="nt" ${c.notice ? '' : 'hidden'}><label>Notice text</label><textarea id="ntx" maxlength="200">${esc(c.notice ? c.notice.text : '')}</textarea><label>Link when tapped (optional)</label><input id="nl" value="${esc(c.notice && c.notice.link || '')}" placeholder="https://…"></div>
+    <div class="tg"><div>Update popup<small>Players on an older version see "Update available"</small></div>${sw('update', !!c.update)}</div>
+    <div id="up" ${c.update ? '' : 'hidden'}><div class="row"><div><label>Newest build number</label><input id="ub" inputmode="numeric" value="${esc(c.update ? c.update.build : '')}" placeholder="e.g. 3"></div></div><label>Popup message</label><textarea id="ut" maxlength="200">${esc(c.update ? c.update.text || '' : 'A new version of Malabar Results is available with improvements. Please update.')}</textarea></div>
+    <button class="big" id="save">Save switches</button><div id="msg" class="msg"></div>
+    <div class="meta" style="margin-top:8px">Phones pick up the change within about 10 minutes, no app update needed.</div></div>
+    <div class="box"><h2>How it works</h2><p class="meta">Saving here updates the app settings file automatically (every ~5 minutes). Every phone reads that file when the app opens or comes back to the screen.</p><p class="meta">Notice: when you change the text, players who closed the old notice see the new one.</p></div></div>`;
+  VIEW.querySelectorAll('.sw').forEach((b) => b.onclick = () => { b.classList.toggle('on'); if (b.dataset.k === 'notice') $('#nt').hidden = !b.classList.contains('on'); if (b.dataset.k === 'update') $('#up').hidden = !b.classList.contains('on'); });
+  $('#save').onclick = async () => {
+    const on = (k) => $(`.sw[data-k="${k}"]`).classList.contains('on'), msg = $('#msg');
+    const wf = $('#wf').value.trim();
+    if (!/^\d{2}-\d{2}-\d{4}$/.test(wf)) { msg.className = 'msg err'; msg.textContent = 'Date must look like 08-12-2026.'; return; }
+    const next = { winnings: on('winnings'), ads: on('ads'), winsFrom: wf, notice: null, update: null };
+    if (on('notice')) { const t = $('#ntx').value.trim(); if (!t) { msg.className = 'msg err'; msg.textContent = 'Type the notice text.'; return; } next.notice = { id: 'n' + Date.now().toString(36), text: t, ...($('#nl').value.trim() ? { link: $('#nl').value.trim() } : {}) }; if (c.notice && c.notice.text === t) next.notice.id = c.notice.id || next.notice.id; }
+    if (on('update')) { const b = parseInt($('#ub').value, 10); if (!b) { msg.className = 'msg err'; msg.textContent = 'Type the newest build number.'; return; } next.update = { build: b, text: $('#ut').value.trim() }; }
+    if (!confirm('Save these switches for all Malabar Results users?')) return;
+    $('#save').disabled = true;
+    try { await setDoc(REF, { ...next, savedAt: Date.now() }); c = next; msg.className = 'msg ok'; msg.textContent = 'Saved ✓ Phones update within about 10 minutes.'; } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+    $('#save').disabled = false;
+  };
+}
+
+// ---------- result entry (Q Spot) ----------
+const GAMES = { magnum: 'Magnum 4D', toto: 'Sports Toto 4D', damacai: 'Da Ma Cai 1+3D', singapore: 'Singapore 4D', gdlotto: 'GD Lotto' };
+const nums = (s) => (String(s).match(/\d{4}/g) || []);
+function results() {
+  const a = A(), ref = doc(a.db, 'pub', 'manual');
+  const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+  VIEW.innerHTML = `<div class="cols"><div class="box"><h2>Type a result by hand</h2><p class="meta">Use this only when the automatic results are late or wrong. Numbers only.</p>
+  <label>Quick: paste the whole result, then tap Auto-fill</label><textarea id="all" style="min-height:100px" placeholder="Copy everything from the results page and paste here"></textarea>
+  <button class="b k" id="af" style="margin-top:8px">Auto-fill from paste</button><div id="afm" class="msg"></div>
+  <label>Game</label><select id="g"><option value="">-- choose game --</option>${Object.entries(GAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+  <div class="row"><div><label>Draw date</label><input id="d" type="date" value="${today}"></div><div><label>Draw no. (optional)</label><input id="n" inputmode="numeric"></div></div>
+  <div class="row"><div><label>1st</label><input id="f" inputmode="numeric" maxlength="4"></div><div><label>2nd</label><input id="s" inputmode="numeric" maxlength="4"></div><div><label>3rd</label><input id="t" inputmode="numeric" maxlength="4"></div></div>
+  <label>Special / Starter (10)</label><textarea id="sp"></textarea><label>Consolation (10)</label><textarea id="co"></textarea>
+  <button class="big" id="pv">Check</button><div id="o2"></div></div>
+  <div class="box"><h2>Saved by hand (latest)</h2><div id="sv" class="meta">Loading…</div></div></div>`;
+  const listSaved = async () => { try { const s = await getDoc(ref); const cur = s.exists() ? JSON.parse(s.data().json || '{}') : {}; const rows = []; for (const [g, l] of Object.entries(cur.games || {})) (l || []).slice(0, 3).forEach((x) => rows.push(`<div class="item"><b>${esc(GAMES[g] || g)}</b> · ${esc(x.date)}<div class="nums">${esc(x.first)} · ${esc(x.second)} · ${esc(x.third)}</div></div>`)); $('#sv').innerHTML = rows.join('') || 'Nothing typed by hand yet.'; } catch (e) { $('#sv').textContent = e.message; } };
+  listSaved();
+  $('#af').onclick = () => {
+    const txt = $('#all').value, m = $('#afm');
+    const marks = [['f', /1st|first/ig], ['s', /2nd|second/ig], ['t', /3rd|third/ig], ['sp', /special|starter/ig], ['co', /consolation/ig]];
+    const pos = []; marks.forEach(([k, re]) => { const x = re.exec(txt); if (x) pos.push({ k, i: x.index }); });
+    const sec = {}; if (pos.length >= 4) { pos.sort((p, q) => p.i - q.i); pos.forEach((q, n) => { sec[q.k] = nums(txt.slice(q.i, n + 1 < pos.length ? pos[n + 1].i : txt.length)); }); }
+    let f, s, t, sp, co;
+    if (sec.f && sec.f.length && sec.s && sec.s.length && sec.t && sec.t.length && sec.sp && sec.co) { f = sec.f[0]; s = sec.s[0]; t = sec.t[0]; sp = sec.sp; co = sec.co; }
+    else { const x = nums(txt); if (x.length === 23 || x.length === 26) { [f, s, t] = x; const rest = x.slice(3); sp = rest.slice(0, rest.length - 10); co = rest.slice(-10); } }
+    if (!f) { m.className = 'msg err'; m.textContent = 'Could not read it. Fill the boxes by hand.'; return; }
+    $('#f').value = f; $('#s').value = s; $('#t').value = t; $('#sp').value = sp.join(' '); $('#co').value = co.join(' ');
+    m.className = 'msg ok'; m.textContent = 'Filled. Check the numbers, then tap Check.';
+  };
+  $('#pv').onclick = () => {
+    const f = $('#f').value.trim(), s = $('#s').value.trim(), t = $('#t').value.trim(); let sp = nums($('#sp').value); const co = nums($('#co').value);
+    const errs = [];
+    [f, s, t].forEach((x) => { if (!/^\d{4}$/.test(x)) errs.push('1st/2nd/3rd must be 4 digits each'); });
+    if (sp.length === 13) { for (const top of [f, s, t]) { const i = sp.indexOf(top); if (i >= 0) sp.splice(i, 1); } }
+    if (sp.length !== 10) errs.push('Special/Starter must be 10 numbers (found ' + sp.length + ')');
+    if (co.length !== 10) errs.push('Consolation must be 10 numbers (found ' + co.length + ')');
+    if (!$('#d').value) errs.push('Pick the draw date'); if (!$('#g').value) errs.push('Choose the game first');
+    const o = $('#o2');
+    if (errs.length) { o.innerHTML = `<div class="msg err">${[...new Set(errs)].join('<br>')}</div>`; return; }
+    const draw = { date: $('#d').value, drawNo: $('#n').value.trim(), first: f, second: s, third: t, special: sp.slice().sort(), consolation: co.slice().sort() };
+    const game = $('#g').value;
+    o.innerHTML = `<div class="item"><b>${GAMES[game]}</b> · ${draw.date}${draw.drawNo ? ' · #' + esc(draw.drawNo) : ''}<div class="nums">1st ${f} · 2nd ${s} · 3rd ${t}</div><div class="meta">Special: ${draw.special.join(' ')}<br>Consolation: ${draw.consolation.join(' ')}</div></div><button class="big" id="save">Save this draw</button>`;
+    $('#save').onclick = async () => {
+      $('#save').disabled = true;
+      try {
+        const snap = await getDoc(ref); const cur = snap.exists() ? JSON.parse(snap.data().json || '{}') : {};
+        cur.games = cur.games || {}; const list = (cur.games[game] || []).filter((x) => x.date !== draw.date); list.unshift(draw);
+        list.sort((p, q) => (p.date < q.date ? 1 : -1)); cur.games[game] = list.slice(0, 60); cur.updated = new Date().toISOString();
+        await setDoc(ref, { json: JSON.stringify(cur) });
+        o.innerHTML = '<div class="msg ok">Saved ✓ The app shows it within a few minutes.</div>';
+        ['f', 's', 't', 'n', 'sp', 'co', 'all'].forEach((i) => { $('#' + i).value = ''; }); listSaved();
+      } catch (e) { o.innerHTML = `<div class="msg err">Save failed: ${esc(e.message)}</div>`; }
+    };
+  };
+}
+go();
+</script>
+</body>
+</html>

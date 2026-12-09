@@ -16,6 +16,8 @@ service cloud.firestore {
         && !s.matches('(?s).*[0-9]{7,}.*')
         && !s.matches('(?s).*[+] ?[0-9].*');
     }
+    // a player the admin muted (commentBanUntil) cannot post either until it ends
+    function notMuted(uid) { return get(/databases/$(database)/documents/users/$(uid)).data.get('commentBanUntil', 0) < request.time.toMillis(); }
     function canComment(uid) {
       let u = get(/databases/$(database)/documents/users/$(uid)).data;
       return u.get('created', 0) < request.time.toMillis() - 86400000 && u.get('commentBanUntil', 0) < request.time.toMillis();
@@ -48,6 +50,7 @@ service cloud.firestore {
             && !exists(/databases/$(database)/documents/users/$(uid)/photoReports/$(request.auth.uid))
             && existsAfter(/databases/$(database)/documents/users/$(uid)/photoReports/$(request.auth.uid)))
         || (isAdmin() && onlyChanges(['photo', 'photoReports']) && request.resource.data.photo == '' && request.resource.data.photoReports == 0)
+        || (isAdmin() && onlyChanges(['photoReports']) && request.resource.data.photoReports == 0)
         // comment counters: one comment per 10 s, 30 a day (written together with the comment)
         || (request.auth.uid == uid && onlyChanges(['lastCommentAt', 'cDay', 'cCount'])
             && request.resource.data.lastCommentAt == request.time
@@ -98,6 +101,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.picks.size() <= 2 && request.resource.data.up == 0 && request.resource.data.reports == 0
+        && notMuted(request.auth.uid)
         // optional caption: comment rules (200 chars, text filter, not in the first 24 h of a new account)
         && (!('text' in request.resource.data) || request.resource.data.text == ''
             || (request.resource.data.text is string && request.resource.data.text.size() <= 200 && okText(request.resource.data.text) && canComment(request.auth.uid)))
