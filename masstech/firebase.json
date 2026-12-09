@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "masstech-apps",
+    "public": "public",
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "ignore": ["firebase.json", "**/.*"],
+    "headers": [
+      { "source": "**/*.@(css|js|png|svg)", "headers": [{ "key": "Cache-Control", "value": "public,max-age=3600" }] },
+      { "source": "/admin/**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    ]
+  }
+}

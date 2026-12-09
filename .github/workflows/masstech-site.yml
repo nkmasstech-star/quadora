@@ -1,0 +1,27 @@
+name: Mass tech website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['masstech/**', '.github/workflows/masstech-site.yml']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build pages
+        working-directory: masstech
+        run: node gen.mjs
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/346969621588/locations/global/workloadIdentityPools/github/providers/github
+          service_account: masstech-deploy@masstech-apps.iam.gserviceaccount.com
+      - name: Deploy to Firebase Hosting
+        working-directory: masstech
+        run: npx -y firebase-tools@14 deploy --only hosting --project masstech-apps --non-interactive
